@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* "Paper and ink": warm paper, deep ink, petrol for the main action; P1 rose and
+   P2 sea green come from the laundry schedule. Text pairs are WCAG AA (>= 4.5:1). */
+:root {
+  --background: #f5f2ec;
+  --surface: #fffdf9;
+  --sunken: #e9e4db;
+  --foreground: #1d2421;
+  --muted: #5a625e;
+  --border: #ddd5c9;
+  --border-strong: #928a7c;
+  --accent: #1f4e5f;
+  --accent-contrast: #ffffff;
+  --danger: #a8261b;
+  --danger-bg: #fbe8e4;
+  --danger-contrast: #ffffff;
+  --notice-bg: #e3edef;
+  /* Machine groups on the laundry plan (P1 by the window, P2 by the door). */
+  --p1: #ad1457;
+  --p2: #00695c;
+  --p1-soft: #f8e3eb;
+  --p2-soft: #dcefeb;
+  /* Booking table: the room's own hours (ochre) and hours taken by others (stripes). */
+  --mine-bg: #f7e7c4;
+  --mine-text: #7a4a00;
+  --mine-border: #a86e0c;
+  --taken-text: #4f5753;
+  --taken-stripe: #ddd6ca;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #131715;
+    --surface: #1b211e;
+    --sunken: #262d2a;
+    --foreground: #ebe7df;
+    --muted: #a3aba6;
+    --border: #2f3833;
+    --border-strong: #67716b;
+    --accent: #8cc5d3;
+    --accent-contrast: #0f1f24;
+    --danger: #ff9c90;
+    --danger-bg: #3a1c18;
+    --danger-contrast: #2a0d09;
+    --notice-bg: #1d2e33;
+    --p1: #f48fb1;
+    --p2: #5ec4b6;
+    --p1-soft: #3a2029;
+    --p2-soft: #17302c;
+    --mine-bg: #3b3018;
+    --mine-text: #f2cd85;
+    --mine-border: #b8862d;
+    --taken-text: #c2c8c4;
+    --taken-stripe: #2e3632;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-p1: var(--p1);
+  --color-p2: var(--p2);
+  --font-sans: var(--font-plex-sans);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+}
+
+/* Checkboxes and radios in the app's colour, not the browser's blue. */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+@layer components {
+  .card {
+    @apply rounded-[14px] border border-border bg-surface p-5;
+  }
+  .field {
+    @apply flex flex-col gap-1.5 text-sm font-medium;
+  }
+  .input {
+    @apply min-h-11 w-full rounded-[10px] border border-border-strong bg-surface px-3 py-2.5 text-base text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/30;
+  }
+  .btn-primary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-[10px] bg-accent px-5 py-3 font-semibold text-(--accent-contrast) transition hover:brightness-110 active:translate-y-px disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center rounded-[10px] border border-border-strong bg-transparent px-4 py-2.5 font-medium transition hover:bg-sunken disabled:opacity-50;
+  }
+  .btn-small {
+    @apply inline-flex min-h-11 items-center justify-center rounded-[10px] border border-border-strong px-3 text-sm font-medium transition hover:bg-sunken disabled:opacity-50;
+  }
+  .link {
+    @apply font-medium text-accent underline decoration-accent/35 underline-offset-4 hover:decoration-accent disabled:opacity-50;
+  }
+  .muted {
+    @apply text-muted;
+  }
+  /* Screen title (28 px) and the title of a panel inside a screen. */
+  .page-title {
+    @apply text-[1.75rem] leading-tight font-semibold tracking-tight;
+  }
+  .panel-title {
+    @apply text-[1.0625rem] font-semibold tracking-tight;
+  }
+  /* Small caps-style label above a group: "TERAZ WISI". */
+  .section-label {
+    @apply text-[0.8125rem] font-semibold tracking-[0.08em] text-muted uppercase;
+  }
+  .error {
+    @apply rounded-[10px] bg-(--danger-bg) px-3 py-2.5 text-sm text-danger;
+  }
+  .notice {
+    @apply rounded-[10px] bg-(--notice-bg) px-3 py-2.5 text-sm;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full bg-sunken px-2.5 py-0.5 text-xs font-medium;
+  }
+  /* A modal sheet that slides up from the bottom of the screen. */
+  .sheet[open] {
+    animation: sheet-up 180ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet[open] {
+      animation: none;
+    }
+  }
+  .cell-taken {
+    background: repeating-linear-gradient(135deg, var(--sunken) 0 7px, var(--taken-stripe) 7px 10px);
+    color: var(--taken-text);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
