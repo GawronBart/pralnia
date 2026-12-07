@@ -209,11 +209,14 @@ const WASH_LINKS = [
   ["wash_url", "Strona pralek"],
   ["wash_help_url", "Instrukcja (PL)"],
   ["wash_help_url_en", "Instrukcja (EN)"],
-  ["wash_url_machine_1", "Pralka 1"],
-  ["wash_url_machine_2", "Pralka 2"],
-  ["wash_url_machine_3", "Pralka 3"],
-  ["wash_url_machine_4", "Pralka 4"],
+  ["wash_url_machine_1", "Link pralki 1"],
+  ["wash_url_machine_2", "Link pralki 2"],
+  ["wash_url_machine_3", "Link pralki 3"],
+  ["wash_url_machine_4", "Link pralki 4"],
 ] as const;
+
+/** Device numbers of the machines ("Kod urządzenia"); empty = none, otherwise digits only. */
+const WASH_DEVICE_CODES = [1, 2, 3, 4].map((n) => [`wash_device_code_${n}` as const, n] as const);
 
 export async function saveSettingsAction(_prev: FormResult, formData: FormData): Promise<FormResult> {
   const admin = await requireAdmin();
@@ -242,6 +245,13 @@ export async function saveSettingsAction(_prev: FormResult, formData: FormData):
     (typeof WASH_LINKS)[number][0],
     string | null | undefined
   >;
+
+  const deviceCodes = Object.fromEntries(
+    WASH_DEVICE_CODES.map(([name]) => {
+      const code = get(name).trim();
+      return [name, code === "" ? null : /^\d{1,12}$/.test(code) ? code : undefined];
+    }),
+  ) as Record<(typeof WASH_DEVICE_CODES)[number][0], string | null | undefined>;
 
   const errors: string[] = [];
   if (weeklyWashes !== null && (!Number.isInteger(weeklyWashes) || weeklyWashes < 1 || weeklyWashes > 50))
@@ -277,6 +287,9 @@ export async function saveSettingsAction(_prev: FormResult, formData: FormData):
   for (const [name, label] of WASH_LINKS) {
     if (washLinks[name] === undefined) errors.push(`${label}: wklej adres zaczynający się od https://.`);
   }
+  for (const [name, n] of WASH_DEVICE_CODES) {
+    if (deviceCodes[name] === undefined) errors.push(`Kod urządzenia pralki ${n}: same cyfry, do 12 (puste = bez kodu).`);
+  }
   if (errors.length) return { error: errors.join(" ") };
 
   const supabase = await createClient();
@@ -307,6 +320,10 @@ export async function saveSettingsAction(_prev: FormResult, formData: FormData):
       wash_url_machine_2: washLinks.wash_url_machine_2!,
       wash_url_machine_3: washLinks.wash_url_machine_3!,
       wash_url_machine_4: washLinks.wash_url_machine_4!,
+      wash_device_code_1: deviceCodes.wash_device_code_1!,
+      wash_device_code_2: deviceCodes.wash_device_code_2!,
+      wash_device_code_3: deviceCodes.wash_device_code_3!,
+      wash_device_code_4: deviceCodes.wash_device_code_4!,
       updated_by: admin.id,
     })
     .eq("id", true);

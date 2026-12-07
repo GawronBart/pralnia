@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/i18n/dictionaries/pl";
-import { nextWashChange, washTarget, type WashLinks, type WashTerm } from "@/lib/wash-link";
+import { fill } from "@/i18n/fill";
+import { nextWashChange, washTarget, type WashLinks, type WashTarget, type WashTerm } from "@/lib/wash-link";
 import { ExternalLink } from "./icons";
 import { useActiveBlock, type PromptBlock } from "./hang-prompt";
 
@@ -27,15 +28,16 @@ function useWashTarget(terms: WashTerm[], links: WashLinks, initialNow: number) 
   return washTarget(terms, links, now);
 }
 
-/** "Nastawiam pranie": a plain link to the dormitory washing machine site, in a new tab. */
+/**
+ * "Nastawiam pranie": a plain link to the dormitory washing machine site, in a
+ * new tab; during the room's slot with the machine's device number below it.
+ */
 function WashButton({
-  url,
-  primary,
+  target: { url, primary, machine, code },
   helpUrl,
   t,
 }: {
-  url: string;
-  primary: boolean;
+  target: WashTarget & { url: string };
   helpUrl: string | null;
   t: Texts;
 }) {
@@ -53,6 +55,11 @@ function WashButton({
         <ExternalLink />
         <span className="sr-only"> {t.buttonSr}</span>
       </a>
+      {machine !== null && code && (
+        <p className="text-sm font-medium tabular-nums" data-testid="wash-device">
+          {fill(t.device, { machine: String(machine), code })}
+        </p>
+      )}
       <p className="muted text-sm">
         {t.hint}{" "}
         {helpUrl && (
@@ -87,7 +94,7 @@ export function WashLink({
 }) {
   const target = useWashTarget(terms, links, now);
   if (!target.url) return null;
-  return <WashButton url={target.url} primary={target.primary} helpUrl={links.helpUrl} t={t} />;
+  return <WashButton target={{ ...target, url: target.url }} helpUrl={links.helpUrl} t={t} />;
 }
 
 /**
@@ -119,7 +126,7 @@ export function WashAndHang({
   const washFirst = target.primary && !!target.url;
   return (
     <>
-      {target.url && <WashButton url={target.url} primary={target.primary} helpUrl={links.helpUrl} t={t} />}
+      {target.url && <WashButton target={{ ...target, url: target.url }} helpUrl={links.helpUrl} t={t} />}
       {!prompt && (
         <Link href="/wywieszam" className={`${hanging || washFirst ? "btn-secondary" : "btn-primary"} w-full`}>
           {hangLabel}

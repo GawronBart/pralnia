@@ -27,6 +27,7 @@ export type SettingsValues = {
   washHelpUrlEn: string | null;
   /** Machines 1-4. */
   washMachineUrls: (string | null)[];
+  washDeviceCodes: (string | null)[];
 };
 
 export function SettingsForm({ initial }: { initial: SettingsValues }) {
@@ -115,39 +116,76 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
           required={false}
         />
         <fieldset className="space-y-3">
-          <legend className="text-sm font-medium">Linki do pralek (opcjonalnie)</legend>
+          <legend className="text-sm font-medium">Pralki (opcjonalnie)</legend>
           <p className="muted text-xs">
-            Adres z kodu QR przy pralce. Używany, gdy termin pokoju na tej pralce trwa albo zaczyna się w ciągu 15
-            min; w pozostałych przypadkach strona pralek.
+            Używane, gdy termin pokoju na tej pralce trwa albo zaczyna się w ciągu 15 min; w pozostałych
+            przypadkach strona pralek. Link: adres z kodu QR przy pralce. Kod urządzenia: same cyfry z automatu,
+            pokazywane pod przyciskiem; bez linku przycisk prowadzi do zakupu na tej pralce.
           </p>
-          <Field
-            name="wash_url_machine_1"
-            label="Pralka 1"
-            defaultValue={initial.washMachineUrls[0] ?? ""}
-            type="url"
-            required={false}
-          />
-          <Field
-            name="wash_url_machine_2"
-            label="Pralka 2"
-            defaultValue={initial.washMachineUrls[1] ?? ""}
-            type="url"
-            required={false}
-          />
-          <Field
-            name="wash_url_machine_3"
-            label="Pralka 3"
-            defaultValue={initial.washMachineUrls[2] ?? ""}
-            type="url"
-            required={false}
-          />
-          <Field
-            name="wash_url_machine_4"
-            label="Pralka 4"
-            defaultValue={initial.washMachineUrls[3] ?? ""}
-            type="url"
-            required={false}
-          />
+          <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-3">
+            <Field
+              name="wash_url_machine_1"
+              label="Link pralki 1"
+              defaultValue={initial.washMachineUrls[0] ?? ""}
+              type="url"
+              required={false}
+            />
+            <Field
+              name="wash_device_code_1"
+              label="Kod urządzenia pralki 1"
+              defaultValue={initial.washDeviceCodes[0] ?? ""}
+              inputMode="numeric"
+              required={false}
+            />
+          </div>
+          <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-3">
+            <Field
+              name="wash_url_machine_2"
+              label="Link pralki 2"
+              defaultValue={initial.washMachineUrls[1] ?? ""}
+              type="url"
+              required={false}
+            />
+            <Field
+              name="wash_device_code_2"
+              label="Kod urządzenia pralki 2"
+              defaultValue={initial.washDeviceCodes[1] ?? ""}
+              inputMode="numeric"
+              required={false}
+            />
+          </div>
+          <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-3">
+            <Field
+              name="wash_url_machine_3"
+              label="Link pralki 3"
+              defaultValue={initial.washMachineUrls[2] ?? ""}
+              type="url"
+              required={false}
+            />
+            <Field
+              name="wash_device_code_3"
+              label="Kod urządzenia pralki 3"
+              defaultValue={initial.washDeviceCodes[2] ?? ""}
+              inputMode="numeric"
+              required={false}
+            />
+          </div>
+          <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-3">
+            <Field
+              name="wash_url_machine_4"
+              label="Link pralki 4"
+              defaultValue={initial.washMachineUrls[3] ?? ""}
+              type="url"
+              required={false}
+            />
+            <Field
+              name="wash_device_code_4"
+              label="Kod urządzenia pralki 4"
+              defaultValue={initial.washDeviceCodes[3] ?? ""}
+              inputMode="numeric"
+              required={false}
+            />
+          </div>
         </fieldset>
       </Group>
 

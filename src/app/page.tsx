@@ -15,6 +15,7 @@ import { Loading } from "@/components/loading";
 import { NotificationsCard } from "@/components/notifications-card";
 import { HangPrompt } from "@/components/hang-prompt";
 import { WashAndHang } from "@/components/wash-link";
+import { washLinksFrom } from "@/lib/wash-link";
 import { SlotReminders } from "@/components/slot-reminders";
 import { toReminderBlock } from "@/lib/slot-reminders";
 import { machinesText } from "@shared/reminders";
@@ -61,7 +62,7 @@ async function Home({ searchParams }: { searchParams: PageProps<"/">["searchPara
     supabase
       .from("settings")
       .select(
-        "bookings_mode, wash_url, wash_help_url, wash_help_url_en, wash_url_machine_1, wash_url_machine_2, wash_url_machine_3, wash_url_machine_4",
+        "bookings_mode, wash_url, wash_help_url, wash_help_url_en, wash_url_machine_1, wash_url_machine_2, wash_url_machine_3, wash_url_machine_4, wash_device_code_1, wash_device_code_2, wash_device_code_3, wash_device_code_4",
       )
       .single(),
     supabase
@@ -104,16 +105,7 @@ async function Home({ searchParams }: { searchParams: PageProps<"/">["searchPara
   const washTerms = bookings
     ? upcoming.map((b) => ({ start: slotStartMs(b), end: slotEndMs(b), machine: b.machine }))
     : [];
-  const washLinks = {
-    url: settings?.wash_url ?? null,
-    helpUrl: (locale === "en" ? settings?.wash_help_url_en : null) ?? settings?.wash_help_url ?? null,
-    machineUrls: [
-      settings?.wash_url_machine_1 ?? null,
-      settings?.wash_url_machine_2 ?? null,
-      settings?.wash_url_machine_3 ?? null,
-      settings?.wash_url_machine_4 ?? null,
-    ],
-  };
+  const washLinks = washLinksFrom(settings, locale);
 
   // One filled button per screen: "Pranie zabrane" while laundry hangs, otherwise "Wywieszam pranie".
   const hanging = (sessions?.length ?? 0) > 0;

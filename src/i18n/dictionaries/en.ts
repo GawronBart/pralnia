@@ -137,6 +137,7 @@ export const en: Dictionary = {
     hintDevice: "The dormitory washing machine site: pay and get a code for the machine.",
     help: "Instructions",
     helpSr: "(opens in a new tab)",
+    device: "Machine {machine}, device number: {code}",
   },
   slotReminders: {
     alarm: "Set an alarm",

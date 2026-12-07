@@ -48,6 +48,7 @@ async function Settings() {
           washHelpUrl: data.wash_help_url,
           washHelpUrlEn: data.wash_help_url_en,
           washMachineUrls: [data.wash_url_machine_1, data.wash_url_machine_2, data.wash_url_machine_3, data.wash_url_machine_4],
+          washDeviceCodes: [data.wash_device_code_1, data.wash_device_code_2, data.wash_device_code_3, data.wash_device_code_4],
         }}
       />
     </section>

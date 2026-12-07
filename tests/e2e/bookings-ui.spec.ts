@@ -164,6 +164,8 @@ test("after booking, and with a booking ahead, the app asks to turn on notificat
   const wash = page.getByTestId("wash-link");
   await expect(wash).toHaveAttribute("href", "https://pralki.ds.pg.edu.pl/");
   await expect(wash).toHaveAttribute("data-primary", "false");
+  // Days ahead: no machine yet, so no device number.
+  await expect(page.getByTestId("wash-device")).toHaveCount(0);
 
   await page.goto("/");
   await expect(card).toContainText(/^Powiadomienia\s*Masz zapis: pralka 2, .+ 09:00-10:00\. Włącz powiadomienia, żeby dostać przypomnienie przed praniem\./);

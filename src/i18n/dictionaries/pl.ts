@@ -143,6 +143,8 @@ export const pl = {
     hintDevice: "Strona pralek akademika: płacisz i dostajesz kod do pralki.",
     help: "Instrukcja",
     helpSr: "(otwiera się w nowej karcie)",
+    // Under the button during the room's slot: to type on the washing machine site instead of scanning.
+    device: "Pralka {machine}, kod urządzenia: {code}",
   },
   // Alarm and calendar for a block of the room's hours (home page, after a booking).
   slotReminders: {

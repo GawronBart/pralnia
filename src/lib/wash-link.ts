@@ -11,7 +11,15 @@ export type WashLinks = {
   helpUrl: string | null;
   /** Optional addresses of machines 1-4 (index 0 = machine 1). */
   machineUrls: (string | null)[];
+  /** Device numbers of machines 1-4 ("Kod urządzenia" on the payment machine), digits or null. */
+  machineCodes: (string | null)[];
 };
+
+/** Buying a wash on a machine by its device number (when it has no link of its own). */
+export const DEVICE_URL = "https://pralki.ds.pg.edu.pl/transaction?device=";
+
+/** What the button shows and opens; `machine` and `code` only for the room's slot. */
+export type WashTarget = { primary: boolean; url: string | null; machine: number | null; code: string | null };
 
 /** The button turns into the main one this long before the room's slot starts. */
 export const WASH_LEAD_MS = 15 * 60_000;
@@ -25,19 +33,49 @@ export function activeTerm(terms: WashTerm[], now: number): WashTerm | null {
   );
 }
 
-/** The link of the button: the machine's own address during its slot, otherwise the site. */
-export function washTarget(
-  terms: WashTerm[],
-  links: WashLinks,
-  now: number,
-): { primary: boolean; url: string | null } {
+/**
+ * The link of the button: during the room's slot the machine's own address, or
+ * the purchase page of its device number, otherwise the site.
+ */
+export function washTarget(terms: WashTerm[], links: WashLinks, now: number): WashTarget {
   const term = activeTerm(terms, now);
-  if (!term) return { primary: false, url: links.url };
-  return { primary: true, url: links.machineUrls[term.machine - 1] ?? links.url };
+  if (!term) return { primary: false, url: links.url, machine: null, code: null };
+  const code = links.machineCodes[term.machine - 1] ?? null;
+  const url = links.machineUrls[term.machine - 1] ?? (code ? DEVICE_URL + encodeURIComponent(code) : links.url);
+  return { primary: true, url, machine: term.machine, code };
 }
 
 /** The next moment the button changes (a window opens or closes), or null. */
 export function nextWashChange(terms: WashTerm[], now: number): number | null {
   const moments = terms.flatMap((t) => [t.start - WASH_LEAD_MS, t.end]).filter((at) => at > now);
   return moments.length ? Math.min(...moments) : null;
+}
+
+/** The settings columns the button needs (select them all). */
+export type WashSettings = {
+  wash_url: string | null;
+  wash_help_url: string | null;
+  wash_help_url_en: string | null;
+  wash_url_machine_1: string | null;
+  wash_url_machine_2: string | null;
+  wash_url_machine_3: string | null;
+  wash_url_machine_4: string | null;
+  wash_device_code_1: string | null;
+  wash_device_code_2: string | null;
+  wash_device_code_3: string | null;
+  wash_device_code_4: string | null;
+};
+
+/** The button's links from the settings, the instructions in the viewer's language. */
+export function washLinksFrom(s: WashSettings | null | undefined, locale: "pl" | "en"): WashLinks {
+  return {
+    url: s?.wash_url ?? null,
+    helpUrl: (locale === "en" ? s?.wash_help_url_en : null) ?? s?.wash_help_url ?? null,
+    machineUrls: [s?.wash_url_machine_1, s?.wash_url_machine_2, s?.wash_url_machine_3, s?.wash_url_machine_4].map(
+      (v) => v ?? null,
+    ),
+    machineCodes: [s?.wash_device_code_1, s?.wash_device_code_2, s?.wash_device_code_3, s?.wash_device_code_4].map(
+      (v) => v ?? null,
+    ),
+  };
 }

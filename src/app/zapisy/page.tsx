@@ -9,6 +9,7 @@ import { bookingOver, bookingWhen, byStart, slotEndMs, slotStartMs, warsawNow, w
 import { HideWhenOver } from "@/components/hide-when-over";
 import { fill } from "@/i18n/fill";
 import { getDictionary, getLocale } from "@/i18n/server";
+import { washLinksFrom } from "@/lib/wash-link";
 import { ArrowLeft } from "@/components/icons";
 import { Loading } from "@/components/loading";
 import { toReminderBlock } from "@/lib/slot-reminders";
@@ -37,7 +38,7 @@ async function Bookings() {
   const { data: settings } = await supabase
     .from("settings")
     .select(
-      "bookings_mode, booking_cancel_deadline_minutes, wash_url, wash_help_url, wash_help_url_en, wash_url_machine_1, wash_url_machine_2, wash_url_machine_3, wash_url_machine_4",
+      "bookings_mode, booking_cancel_deadline_minutes, wash_url, wash_help_url, wash_help_url_en, wash_url_machine_1, wash_url_machine_2, wash_url_machine_3, wash_url_machine_4, wash_device_code_1, wash_device_code_2, wash_device_code_3, wash_device_code_4",
     )
     .single();
   const enabled = settings?.bookings_mode === "on" || (settings?.bookings_mode === "admins" && profile.role === "admin");
@@ -124,16 +125,7 @@ async function Bookings() {
             locale={locale}
             t={b}
             notificationsT={t.notifications}
-            washLinks={{
-              url: settings?.wash_url ?? null,
-              helpUrl: (locale === "en" ? settings?.wash_help_url_en : null) ?? settings?.wash_help_url ?? null,
-              machineUrls: [
-                settings?.wash_url_machine_1 ?? null,
-                settings?.wash_url_machine_2 ?? null,
-                settings?.wash_url_machine_3 ?? null,
-                settings?.wash_url_machine_4 ?? null,
-              ],
-            }}
+            washLinks={washLinksFrom(settings, locale)}
             washT={profile.device ? { ...t.wash, hint: t.wash.hintDevice } : t.wash}
             reminderBlocks={(upcomingBlocks ?? []).map((row) => toReminderBlock(row, t.slotReminders, locale))}
             remindersT={t.slotReminders}
