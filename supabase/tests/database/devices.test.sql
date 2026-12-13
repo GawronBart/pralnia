@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(34);
+select plan(50);
 
 insert into public.admin_emails (email) values ('s900950@student.pg.edu.pl');
 insert into auth.users (id, email) values
@@ -154,6 +154,67 @@ select is((select array_to_string(aliases, ',') from public.room_choices((select
 reset role;
 select ok(pg_temp.as_user('00000000-0000-0000-0000-000000000970', 'select count(*) > 0 from public.room_choices()')::boolean,
           'a phone sees the list to change its room');
+
+-- ---------------------------------------------------------------------------
+-- Links with no end date (a printed QR code) and up to 730 days
+-- ---------------------------------------------------------------------------
+create function pg_temp.new_link(args text) returns text language sql as $$
+  select pg_temp.as_user('00000000-0000-0000-0000-000000000950',
+                         format('select i.token from public.create_invite(%s) i', $1));
+$$;
+create function pg_temp.choices(token text) returns boolean language plpgsql as $$
+declare result boolean;
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  set local role anon;
+  select count(*) > 0 into result from public.room_choices($1);
+  reset role;
+  return result;
+end;
+$$;
+grant execute on function pg_temp.choices(text) to anon;
+
+insert into inv (name, token) values
+  ('forever', pg_temp.new_link('no_expiry => true')),
+  ('730', pg_temp.new_link('days => 730')),
+  ('default', pg_temp.new_link('')),
+  ('forever once', pg_temp.new_link('no_expiry => true, max_uses => 1'));
+update inv set id = i.id from public.invites i where i.token = inv.token;
+
+select is((select expires_at from public.invites where id = (select id from inv where name = 'forever')), null,
+          'a link with no end date has none');
+select is(pg_temp.hook((select token from inv where name = 'forever'), '9950A'), 'ok', 'it lets a phone through the hook');
+select ok(pg_temp.choices((select token from inv where name = 'forever')), 'it shows the rooms');
+select lives_ok($$ select pg_temp.phone('00000000-0000-0000-0000-000000000980', (select token from inv where name = 'forever'), '9950A') $$,
+                'a phone joins with it');
+select is((select uses from public.invites where id = (select id from inv where name = 'forever')), 1, 'and it is counted');
+
+select pg_temp.as_user('00000000-0000-0000-0000-000000000950',
+                       format('select public.disable_invite(%L)', (select id from inv where name = 'forever')));
+select is(pg_temp.hook((select token from inv where name = 'forever'), '9950A'), 'Potrzebny jest link z grupy akademika.',
+          'turned off, a link with no end date stops working');
+select ok(not pg_temp.choices((select token from inv where name = 'forever')), 'it shows no rooms');
+select throws_ok($$ select pg_temp.phone('00000000-0000-0000-0000-000000000981', (select token from inv where name = 'forever'), '9950A') $$,
+                 '42501', null, 'and no phone joins with it, even past the hook');
+
+select pg_temp.phone('00000000-0000-0000-0000-000000000982', (select token from inv where name = 'forever once'), '9950A');
+select is(pg_temp.hook((select token from inv where name = 'forever once'), '9950A'), 'Potrzebny jest link z grupy akademika.',
+          'with no end date the limit of phones still counts');
+
+select is((select expires_at from public.invites where id = (select id from inv where name = '730')),
+          now() + interval '730 days', 'a link for 730 days');
+select is((select expires_at from public.invites where id = (select id from inv where name = 'default')),
+          now() + interval '7 days', 'nothing given: 7 days');
+select throws_ok($$ select pg_temp.new_link('days => 731') $$, '22023', 'Link może być ważny od 1 do 730 dni.', 'not for 731');
+select throws_ok($$ select pg_temp.new_link('days => 0') $$, '22023', 'Link może być ważny od 1 do 730 dni.', 'nor for 0');
+select throws_ok($$ select pg_temp.new_link('days => null') $$, '22023', 'Link może być ważny od 1 do 730 dni.',
+                 'empty days alone do not make a link with no end date');
+select throws_ok(
+  $$ select pg_temp.as_user('00000000-0000-0000-0000-000000000970', 'select (public.create_invite(no_expiry => true)).token') $$,
+  '42501', 'Tylko dla admina', 'a phone makes no links'
+);
+select ok(not has_function_privilege('anon', 'public.create_invite(integer, integer, boolean)', 'execute'),
+          'nor does anyone without an account');
 
 select * from finish();
 rollback;

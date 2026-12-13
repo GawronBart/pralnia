@@ -95,7 +95,8 @@ describe("translateDbMessage", () => {
       "Ten wpis już zgłosiłeś",
       "Pokój % nie istnieje lub jest nieaktywny",
       "Nieznany język", // the app only sends known languages
-      "Link może być ważny od 1 do 60 dni.", // create_invite: the admin panel
+      "Link może być ważny od 1 do 60 dni.", // 20261213000000_invite_no_expiry
+      "Link może być ważny od 1 do 730 dni.", // create_invite: the admin panel
       "Limit użyć: od 1 do 1000.", // create_invite: the admin panel
       "Konta admina nie można zablokować.", // block_device: the admin panel
       "Nieznany rodzaj powiadomienia", // claim_sheet_dispatch: the reminders function only

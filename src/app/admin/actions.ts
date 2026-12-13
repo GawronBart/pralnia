@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { hoursInputToMinutes, parseHoursList } from "@/lib/format";
+import { parseInviteForm } from "@/lib/invites";
 import { isValidRoomCode, normalizeRoom, parseRoomList } from "@shared/rooms";
 import { spreadsheetId } from "@shared/sheet";
 import { bookingErrorText, callBookings } from "@/lib/bookings-api";
@@ -351,21 +352,20 @@ export async function adminDeleteBookingAction(_prev: FormResult, formData: Form
 }
 
 // ---------------------------------------------------------------------------
-// Invites for guests without a PG account
+// Links for the dormitory's group
 // ---------------------------------------------------------------------------
 
-/** A new link: valid for the given days (1-60), optionally for a number of accounts. */
+/** A new link: valid for the given days or with no end date, optionally for a number of phones. */
 export async function createInviteAction(_prev: FormResult, formData: FormData): Promise<FormResult> {
   await requireAdmin();
-  const days = Number(String(formData.get("days") ?? "7").trim());
-  const rawUses = String(formData.get("max_uses") ?? "").trim();
-  const maxUses = rawUses === "" ? null : Number(rawUses);
-  if (!Number.isInteger(days) || days < 1 || days > 60) return { error: "Link może być ważny od 1 do 60 dni." };
-  if (maxUses !== null && (!Number.isInteger(maxUses) || maxUses < 1 || maxUses > 1000)) {
-    return { error: "Limit użyć: od 1 do 1000 albo puste pole (bez limitu)." };
-  }
+  const request = parseInviteForm(formData);
+  if ("error" in request) return request;
+  const { days, maxUses } = request;
   const supabase = await createClient();
-  const { error } = await supabase.rpc("create_invite", { days, max_uses: maxUses ?? undefined });
+  const { error } = await supabase.rpc("create_invite", {
+    ...(days === null ? { no_expiry: true } : { days }),
+    max_uses: maxUses ?? undefined,
+  });
   revalidatePath("/admin/zaproszenia");
   if (error) return { error: error.message };
   return { ok: "Link utworzony. Skopiuj go z listy niżej." };

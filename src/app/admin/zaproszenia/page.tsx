@@ -6,6 +6,7 @@ import { selectAll } from "@/lib/select-all";
 import { appOrigin } from "@/lib/app-origin";
 import { getRequestTime } from "@/lib/request-time";
 import { formatDateTime } from "@/lib/format";
+import { inviteState, inviteValidity } from "@/lib/invites";
 import { disableInviteAction } from "../actions";
 import { CopyLink, CreateInviteForm } from "./invite-forms";
 
@@ -23,19 +24,12 @@ type Invite = {
   id: string;
   token: string;
   created_at: string;
-  expires_at: string;
+  expires_at: string | null;
   disabled_at: string | null;
   uses: number;
   max_uses: number | null;
   creator: { email: string | null } | null;
 };
-
-function state(invite: Invite, now: number): { label: string; active: boolean } {
-  if (invite.disabled_at) return { label: "wyłączony", active: false };
-  if (Date.parse(invite.expires_at) <= now) return { label: "wygasł", active: false };
-  if (invite.max_uses !== null && invite.uses >= invite.max_uses) return { label: "wykorzystany", active: false };
-  return { label: "działa", active: true };
-}
 
 async function Invites() {
   await requireAdmin();
@@ -57,8 +51,8 @@ async function Invites() {
   if (invites.error) return <p className="error">Nie udało się wczytać zaproszeń.</p>;
   const list = (invites.data ?? []) as Invite[];
   // Working links first; disabled, expired and used up ones folded away.
-  const active = list.filter((invite) => state(invite, now).active);
-  const old = list.filter((invite) => !state(invite, now).active);
+  const active = list.filter((invite) => inviteState(invite, now).active);
+  const old = list.filter((invite) => !inviteState(invite, now).active);
 
   return (
     <div className="space-y-4">
@@ -99,7 +93,7 @@ function InviteList({ invites, origin, now }: { invites: Invite[]; origin: strin
     <ul className="divide-y divide-border">
       {invites.map((invite) => {
         const url = `${origin}/dolacz/${invite.token}`;
-        const { label, active } = state(invite, now);
+        const { label, active } = inviteState(invite, now);
         return (
           <li key={invite.id} className="space-y-2 py-3 text-sm" data-testid="invite">
             <div className="flex items-start justify-between gap-3">
@@ -110,9 +104,9 @@ function InviteList({ invites, origin, now }: { invites: Invite[]; origin: strin
                 {label}
               </span>
             </div>
-            <p className="muted text-xs">
+            <p className="muted text-xs" data-testid="invite-validity">
               Utworzony {formatDateTime(invite.created_at)}
-              {invite.creator && <>, {invite.creator.email}</>}. Ważny do {formatDateTime(invite.expires_at)}.
+              {invite.creator && <>, {invite.creator.email}</>}. {inviteValidity(invite.expires_at)}.
             </p>
             <p className="text-xs" data-testid="invite-uses">
               Telefony z tego linku: {invite.uses}

@@ -85,14 +85,14 @@ isOneToOne: false
                   ]
                 },"invites": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"disabled_at": string | null,"expires_at": string,"id": string,"max_uses": number | null,"token": string,"uses": number
+                    "created_at": string,"created_by": string | null,"disabled_at": string | null,"expires_at": string | null,"id": string,"max_uses": number | null,"token": string,"uses": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"disabled_at"?: string | null,"expires_at"?: string,"id"?: string,"max_uses"?: number | null,"token"?: string,"uses"?: number
+                    "created_at"?: string,"created_by"?: string | null,"disabled_at"?: string | null,"expires_at"?: string | null,"id"?: string,"max_uses"?: number | null,"token"?: string,"uses"?: number
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"disabled_at"?: string | null,"expires_at"?: string,"id"?: string,"max_uses"?: number | null,"token"?: string,"uses"?: number
+                    "created_at"?: string,"created_by"?: string | null,"disabled_at"?: string | null,"expires_at"?: string | null,"id"?: string,"max_uses"?: number | null,"token"?: string,"uses"?: number
                   }
                   Relationships: [
                     {
@@ -539,11 +539,11 @@ isOneToOne: false
 { Args: { "booking_id": string,"sheet_tab": string }; Returns: undefined
                            },
 "create_invite":
-{ Args: { "days"?: number,"max_uses"?: number }; Returns: {
+{ Args: { "days"?: number,"max_uses"?: number,"no_expiry"?: boolean }; Returns: {
               "created_at": string,
 "created_by": string | null,
 "disabled_at": string | null,
-"expires_at": string,
+"expires_at": string | null,
 "id": string,
 "max_uses": number | null,
 "token": string,
