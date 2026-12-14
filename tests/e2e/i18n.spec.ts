@@ -50,7 +50,7 @@ test("server messages come in the chosen language", async ({ page }) => {
 test("the language screen only goes back inside the app", async ({ page }) => {
   await page.goto("/jezyk?next=//evil.example/");
   await page.getByRole("button", { name: "Polski" }).click();
-  await expect(page).toHaveURL(/localhost:3000\/login$/);
+  await expect(page).toHaveURL(/localhost:3000\/witaj$/);
 });
 
 test("the profile has the language switch", async ({ page, context }) => {

@@ -46,12 +46,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-10">{children}</main>
-        {/* Admins log in with a code; residents join with the group link. */}
-        <footer className="mx-auto flex w-full max-w-3xl justify-end px-4 pb-5 text-xs">
-          <Link href="/login" className="muted hover:underline" data-testid="admin-link">
-            Admin
-          </Link>
-        </footer>
         <RefreshOnReturn />
         <Suspense fallback={null}>
           <Lang />

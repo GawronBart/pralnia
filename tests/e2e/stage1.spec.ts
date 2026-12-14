@@ -1,15 +1,32 @@
-import { expect, expect as baseExpect, test } from "@playwright/test";
+import { expect, expect as baseExpect, test, type Page } from "@playwright/test";
 import { formError, indexOf, login, newInvite, psql } from "./helpers";
 
 const TEST_ADMIN = "s000001@student.pg.edu.pl";
 
-test("a phone without the app is sent to the welcome page, with a quiet link for admins", async ({ page }) => {
+/** Residents must not see any way to the admin login: no link to it, no "Admin" anywhere. */
+async function expectNoAdminLogin(page: Page) {
+  await expect(page.locator('a[href*="/login"]')).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /admin/i })).toHaveCount(0);
+}
+
+test("a phone without the app is sent to the welcome page, without a link for admins", async ({ page }) => {
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/witaj$/);
   await expect(page.getByText("Do aplikacji wchodzi się przez link z grupy akademika.")).toBeVisible();
-  await page.getByTestId("admin-link").click();
+  await expectNoAdminLogin(page);
+  // The page for a link that does not work.
+  await page.goto("/dolacz/AAAAAAAAAAAAAAAAAAAAAA");
+  await expect(page.getByTestId("invite-invalid")).toBeVisible();
+  await expectNoAdminLogin(page);
+});
+
+test("admins open the login page by its address", async ({ page }) => {
+  await page.goto("/login");
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole("heading", { name: "Logowanie opiekunów" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Wyślij kod" })).toBeVisible();
+  await page.getByRole("link", { name: /Mieszkańcy nie logują się/ }).click();
+  await expect(page).toHaveURL(/\/witaj$/);
 });
 
 test("only admins get a login code", async ({ page }) => {
@@ -72,10 +89,16 @@ test("a new phone joins with the group link, picks its room and cannot open the 
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByTestId("room-code")).toHaveText("215A");
   await expect(page.getByRole("link", { name: "Panel admina" })).toHaveCount(0);
+  await expectNoAdminLogin(page);
   // The profile shows the phone's number, no email and no "Wyloguj" (a phone comes back only with the link).
   await page.goto("/profil");
   await expect(page.getByTestId("device-no")).toHaveText(/^nr \d+$/);
+  await expectNoAdminLogin(page);
   await expect(page.getByRole("button", { name: "Wyloguj" })).toHaveCount(0);
+
+  await page.goto("/suszarka");
+  await expect(page.getByRole("heading", { name: "Suszarka" })).toBeVisible();
+  await expectNoAdminLogin(page);
 
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/$/);

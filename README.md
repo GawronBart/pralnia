@@ -68,7 +68,7 @@ Tests: `npm test`, `npm run test:db`, `npm run test:e2e` (needs the local stack 
    sheet with the account as an editor.
 4. **Vercel.** Import the repository and set `NEXT_PUBLIC_SUPABASE_URL`,
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` and `NEXT_PUBLIC_VAPID_PUBLIC_KEY`.
-5. **First run.** Log in as an admin, paste the sheet link in the settings, add the rooms and create
-   an invite link for the residents.
+5. **First run.** Log in as an admin at `/login` (nothing in the app links to it), paste the sheet link
+   in the settings, add the rooms and create an invite link for the residents.
 
 Keep secrets out of the repository: `.env*`, key files and the Supabase CLI token stay on your machine.

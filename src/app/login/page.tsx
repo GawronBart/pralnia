@@ -17,7 +17,10 @@ export default function LoginPage() {
   );
 }
 
-/** Only for admins: residents join with the link from the dormitory's group. */
+/**
+ * Only for admins, who open this address directly: nothing in the app links here.
+ * Residents join with the link from the dormitory's group.
+ */
 async function Login() {
   const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
   return (

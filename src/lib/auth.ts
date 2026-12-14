@@ -18,17 +18,17 @@ export type Profile = {
 
 /**
  * Data Access Layer entry point: the verified current user's profile.
- * Redirects to /login without a valid session. Memoized per request.
+ * Redirects to /witaj without a valid session (like the proxy). Memoized per request.
  */
 export const getCurrentProfile = cache(async (): Promise<Profile> => {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const userId = auth?.claims?.sub;
-  if (!userId) redirect("/login");
+  if (!userId) redirect("/witaj");
 
   // A token stays valid for up to an hour after the account is deleted or
   // access is revoked (phone blocked); RLS then hides everything, so check
-  // first and clear the session instead of bouncing between "/" and "/login".
+  // first and clear the session instead of bouncing between "/" and "/witaj".
   const { data: status, error: statusError } = await supabase.rpc("current_user_access_status");
   // 42501: the request ran without a valid session (e.g. refresh refused).
   if (statusError?.code === "42501") redirect("/auth/wyloguj");

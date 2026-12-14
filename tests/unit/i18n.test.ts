@@ -22,16 +22,16 @@ describe("safeNextPath", () => {
   });
 
   it("refuses other sites and junk", () => {
-    expect(safeNextPath("//evil.example")).toBe("/login");
-    expect(safeNextPath("/\\evil.example")).toBe("/login");
-    expect(safeNextPath("https://evil.example")).toBe("/login");
-    expect(safeNextPath(null)).toBe("/login");
+    expect(safeNextPath("//evil.example")).toBe("/witaj");
+    expect(safeNextPath("/\\evil.example")).toBe("/witaj");
+    expect(safeNextPath("https://evil.example")).toBe("/witaj");
+    expect(safeNextPath(null)).toBe("/witaj");
   });
 
   it("refuses characters browsers drop from URLs (they would turn into //evil)", () => {
-    expect(safeNextPath("/\t/evil.example")).toBe("/login");
-    expect(safeNextPath("/\n/evil.example")).toBe("/login");
-    expect(safeNextPath("/\r/evil.example")).toBe("/login");
+    expect(safeNextPath("/\t/evil.example")).toBe("/witaj");
+    expect(safeNextPath("/\n/evil.example")).toBe("/witaj");
+    expect(safeNextPath("/\r/evil.example")).toBe("/witaj");
     expect(safeNextPath("/%09/evil.example")).toBe("/%09/evil.example"); // encoded: stays a path here
   });
 });

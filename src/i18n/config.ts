@@ -16,12 +16,12 @@ export function isLocale(value: unknown): value is Locale {
 
 /**
  * Where to go after choosing a language: only a path inside this app
- * ("/login?powod=..."), never another site ("//evil.example", "https://...").
+ * ("/witaj?powod=..."), never another site ("//evil.example", "https://...").
  * Browsers drop tabs and new lines from URLs ("/\t/evil" becomes "//evil"), so
  * control characters and backslashes are refused, and the result is the path
  * of the parsed URL, which must stay on our own origin.
  */
-export function safeNextPath(value: unknown, fallback = "/login"): string {
+export function safeNextPath(value: unknown, fallback = "/witaj"): string {
   if (typeof value !== "string" || !value.startsWith("/") || /[\u0000-\u001f\u007f\\]/.test(value)) {
     return fallback;
   }
