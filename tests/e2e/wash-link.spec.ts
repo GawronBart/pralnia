@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { formError, freshRoom, login, psql, residentIn } from "./helpers";
 
-// "Nastawiam pranie": a plain link to the dormitory washing machine site (the
-// booking screen is in bookings-ui.spec.ts). Each test puts the settings back.
+// The card "Nastawiam pranie": the drawing with device numbers, how to pay and a
+// plain link to the dormitory washing machine site (booking: bookings-ui.spec.ts). Each test puts the settings back.
 
 const TEST_ADMIN = "s000001@student.pg.edu.pl";
 const SITE = "https://pralki.ds.pg.edu.pl/";
@@ -34,27 +34,83 @@ async function keepingSettings(body: () => Promise<void>) {
   }
 }
 
-test("the home page links to the washing machine site in a new tab, below the laundry", async ({ browser }) => {
-  const { page } = await residentIn(browser, await freshRoom());
-  const wash = page.getByTestId("wash-link");
-  await expect(wash).toHaveAttribute("href", SITE);
-  await expect(wash).toHaveAttribute("target", "_blank");
-  await expect(wash).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(wash).toHaveAccessibleName(
-    "Nastawiam pranie (strona pralek akademika, otwiera się w nowej karcie)",
+/** The card opened by its heading. */
+async function openCard(page: Page) {
+  const card = page.getByTestId("wash-card");
+  await expect(card).toHaveJSProperty("open", false);
+  await card.locator("summary").click();
+  return card;
+}
+
+/** What is under the machines of the drawing: "Pralka 1 kod urządzenia 3351". */
+const underMachines = async (page: Page) =>
+  (await page.getByTestId("wash-card").getByRole("listitem").filter({ hasText: /^(Pralka|Machine) \d/ }).allTextContents()).map(
+    (text) => text.replace(/\s+/g, " ").trim(),
   );
-  await expect(wash).toHaveAttribute("data-primary", "false");
-  // No slot of the room: no machine, so no device number.
-  await expect(page.getByTestId("wash-device")).toHaveCount(0);
-  // How to pay right below it, then "Wywieszam pranie", still the main button.
-  const hang = page.getByRole("link", { name: "Wywieszam pranie" });
-  await expect(hang).toHaveClass(/btn-primary/);
-  expect(
-    await page.getByTestId("wash").evaluate((el) => [
-      el.nextElementSibling?.getAttribute("data-testid"),
-      el.nextElementSibling?.nextElementSibling?.textContent,
-    ]),
-  ).toEqual(["pay-guide", "Wywieszam pranie"]);
+
+test("without a slot the card is folded; inside the drawing, the steps and the link in a new tab", async ({ browser }) => {
+  await keepingSettings(async () => {
+    psql(`update settings set sheet_url = null, bookings_mode = 'on',
+            wash_device_code_1 = '3351', wash_device_code_2 = '9992', wash_device_code_3 = null, wash_device_code_4 = '3354'`);
+    const { page } = await residentIn(browser, await freshRoom());
+    for (const path of ["/", "/zapisy"]) {
+      await page.goto(path);
+      // One card, only its heading; nothing to pay for elsewhere on the page.
+      await expect(page.getByTestId("wash-card")).toHaveCount(1);
+      await expect(page.getByTestId("wash-link")).toBeHidden();
+      await expect(page.getByTestId("wash-device")).toHaveCount(0);
+      const card = await openCard(page);
+      await expect(card.locator("summary")).toHaveText("Nastawiam pranie");
+      await expect(card.getByRole("figure", { name: "Schemat pralni: okno po lewej, drzwi po prawej" })).toBeVisible();
+
+      // The numbers from the settings; a machine without one has none, and nothing is marked.
+      expect(await underMachines(page)).toEqual([
+        "Pralka 1 kod urządzenia 3351",
+        "Pralka 2 kod urządzenia 9992",
+        "Pralka 3",
+        "Pralka 4 kod urządzenia 3354",
+      ]);
+      await expect(card.locator("[data-mine=true]")).toHaveCount(0);
+      await expect(card.locator("ol li")).toHaveText([
+        "Wejdź na stronę pralek (przycisk niżej).",
+        "Zaloguj się kontem PG. Bez konta PG wpisz swój adres e-mail i wybierz „Zaloguj się używając maila”.",
+        "Wpisz kod swojej pralki z rysunku (jest też przy pralce, obok kodu QR).",
+        "Wybierz program i zapłać.",
+        "Pokaż kod kreskowy z telefonu czytnikowi obok pralki (ma jej numer). Kod przyjdzie też e-mailem.",
+      ]);
+
+      const pay = card.getByTestId("wash-link");
+      await expect(pay).toHaveAttribute("href", SITE);
+      await expect(pay).toHaveAttribute("target", "_blank");
+      await expect(pay).toHaveAttribute("rel", "noopener noreferrer");
+      await expect(pay).toHaveAccessibleName(
+        "Przejdź do płatności (strona pralek akademika, otwiera się w nowej karcie)",
+      );
+      await expect(pay).toHaveAttribute("data-primary", "false");
+      const help = card.getByTestId("wash-help");
+      await expect(help).toHaveAttribute("href", "https://pralki.ds.pg.edu.pl/pl/help");
+      await expect(help).toHaveAccessibleName("Pełna instrukcja (otwiera się w nowej karcie)");
+    }
+    // At home "Wywieszam pranie" comes right after the card and stays the main button.
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Wywieszam pranie" })).toHaveClass(/btn-primary/);
+    expect(await page.getByTestId("wash-card").evaluate((el) => el.nextElementSibling?.textContent)).toBe("Wywieszam pranie");
+  });
+});
+
+test("the numbers fit under the machines at 320 and 375 px", async ({ browser }) => {
+  const { page } = await residentIn(browser, await freshRoom());
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await openCard(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    // One line each (at most 20 px text on a 25 px line).
+    for (const code of ["3351", "3352", "3353", "3354"]) {
+      const box = await page.getByTestId("wash-card").getByText(code, { exact: true }).boundingBox();
+      expect(box!.height).toBeLessThan(30);
+    }
+  }
 });
 
 test("during the room's slot the button leads to that machine and Wywieszam pranie is outlined", async ({ browser }) => {
@@ -106,11 +162,11 @@ test("a machine without a link of its own: the button opens the site (email logi
   });
 });
 
-test("an empty site link hides the button; the admin accepts https links only", async ({ browser, page }) => {
+test("an empty site link hides the card; the admin accepts https links only", async ({ browser, page }) => {
   await keepingSettings(async () => {
     await login(page, TEST_ADMIN);
     await page.goto("/admin/ustawienia");
-    const site = page.getByLabel("Strona pralek (przycisk „Nastawiam pranie”)");
+    const site = page.getByLabel("Strona pralek (karta „Nastawiam pranie”)");
     await expect(site).toHaveValue(SITE);
     await expect(page.getByLabel("Instrukcja (EN)")).toHaveValue("https://pralki.ds.pg.edu.pl/en/help");
 
@@ -140,66 +196,28 @@ test("an empty site link hides the button; the admin accepts https links only", 
 
     const { page: resident } = await residentIn(browser, await freshRoom());
     await expect(resident.getByRole("link", { name: "Wywieszam pranie" })).toHaveClass(/btn-primary/);
-    await expect(resident.getByTestId("wash-link")).toHaveCount(0);
-    await expect(resident.getByTestId("pay-guide")).toHaveCount(0);
+    await expect(resident.getByTestId("wash-card")).toHaveCount(0);
   });
 });
 
-/** The table's rows as shown: machine, device number, place (with the mark of the room's slot). */
-const payRows = (page: Page) => page.getByTestId("pay-guide").locator("tbody tr").allInnerTexts();
-
-test("how to pay: folded without a slot, on the home page and in /zapisy, with the numbers from the settings", async ({
-  browser,
-}) => {
-  await keepingSettings(async () => {
-    psql(`update settings set sheet_url = null, bookings_mode = 'on',
-            wash_device_code_1 = '3351', wash_device_code_2 = '9992', wash_device_code_3 = null, wash_device_code_4 = '3354'`);
-    const { page } = await residentIn(browser, await freshRoom());
-    for (const path of ["/", "/zapisy"]) {
-      await page.goto(path);
-      const guide = page.getByTestId("pay-guide");
-      await expect(guide).toHaveCount(1);
-      await expect(guide.getByText("Wybierz program i zapłać.")).toBeHidden();
-      await guide.getByText("Jak zapłacić za pranie?").click();
-      await expect(guide.getByText("Wybierz program i zapłać.")).toBeVisible();
-      await expect(guide).toContainText(
-        "Zaloguj się kontem PG. Bez konta PG wpisz swój adres e-mail i wybierz „Zaloguj się używając maila”.",
-      );
-      await expect(guide).toContainText("Pokaż kod kreskowy z telefonu czytnikowi obok pralki");
-      const site = guide.getByTestId("pay-site");
-      await expect(site).toHaveAttribute("href", SITE);
-      await expect(site).toHaveAttribute("target", "_blank");
-      await expect(site).toHaveAccessibleName("pralki.ds.pg.edu.pl (otwiera się w nowej karcie)");
-      const help = guide.getByTestId("wash-help");
-      await expect(help).toHaveAttribute("href", "https://pralki.ds.pg.edu.pl/pl/help");
-      await expect(help).toHaveAccessibleName("Pełna instrukcja (otwiera się w nowej karcie)");
-      // A machine without a number has no row; nothing is marked without a slot.
-      expect((await payRows(page)).map((r) => r.split(/\s*\t\s*/))).toEqual([
-        ["1", "3351", "przy oknie"],
-        ["2", "9992", "druga od okna"],
-        ["4", "3354", "przy drzwiach"],
-      ]);
-      await expect(guide.locator("[data-mine=true]")).toHaveCount(0);
-    }
-  });
-});
-
-test("how to pay: open during the room's slot, with its machine marked", async ({ browser }) => {
+test("during the slot the card is open with its machine marked; folded, the number stays", async ({ browser }) => {
   const room = await freshRoom();
   await keepingSettings(async () => {
-    psql("update settings set sheet_url = null, bookings_mode = 'on'");
+    psql("update settings set sheet_url = null, bookings_mode = 'on', wash_device_code_3 = '3353'");
     slotNow(room, 3);
     try {
       const { page } = await residentIn(browser, room);
       for (const path of ["/", "/zapisy"]) {
         await page.goto(path);
-        const guide = page.getByTestId("pay-guide");
-        await expect(guide.getByTestId("pay-machine-3")).toBeVisible();
-        await expect(guide.getByTestId("pay-machine-3")).toContainText("Twój termin");
-        await expect(guide.locator("[data-mine=true]")).toHaveCount(1);
-        // Folded by hand, it stays so.
-        await guide.getByText("Jak zapłacić za pranie?").click();
-        await expect(guide.getByTestId("pay-machine-3")).toBeHidden();
+        const card = page.getByTestId("wash-card");
+        await expect(card.getByTestId("wash-machine-3")).toBeVisible();
+        expect((await underMachines(page))[2]).toBe("Pralka 3 kod urządzenia 3353 Twój termin");
+        await expect(card.locator("[data-mine=true]")).toHaveCount(1);
+        // Folded by hand: the heading still says which machine and number.
+        await card.locator("summary").click();
+        await expect(card.getByTestId("wash-link")).toBeHidden();
+        await expect(card.getByTestId("wash-device")).toBeVisible();
+        await expect(card.getByTestId("wash-device")).toHaveText("Pralka 3, kod urządzenia: 3353");
       }
     } finally {
       psql(`delete from schedule_slots where machine = 3 and room_code = '${room}'`);
@@ -207,7 +225,7 @@ test("how to pay: open during the room's slot, with its machine marked", async (
   });
 });
 
-test("how to pay: a slot in three days marks the machine, the section stays folded", async ({ browser }) => {
+test("a slot in three days marks the machine, the card stays folded", async ({ browser }) => {
   const room = await freshRoom();
   const day = psql("select (current_date + 3)::text");
   await keepingSettings(async () => {
@@ -217,33 +235,26 @@ test("how to pay: a slot in three days marks the machine, the section stays fold
           values ('${day}', 14, 4, '${room}', '${room}', '${room}', 'ok')`);
     try {
       const { page } = await residentIn(browser, room);
-      const guide = page.getByTestId("pay-guide");
-      await expect(guide.getByTestId("pay-machine-4")).toBeHidden();
-      await guide.getByText("Jak zapłacić za pranie?").click();
-      await expect(guide.getByTestId("pay-machine-4")).toContainText("Twój termin");
-      await expect(page.getByTestId("wash-device")).toHaveCount(0);
+      const card = await openCard(page);
+      await expect(card.getByTestId("wash-machine-4")).toContainText("Twój termin");
+      await expect(card.getByTestId("wash-device")).toHaveCount(0);
     } finally {
       psql(`delete from schedule_slots where machine = 4 and room_code = '${room}'`);
     }
   });
 });
 
-test("the button and how to pay in English", async ({ browser }) => {
+test("the card in English", async ({ browser }) => {
   const { page } = await residentIn(browser, await freshRoom());
   await page.context().addCookies([{ name: "lang", value: "en", url: "http://localhost:3000" }]);
   await page.goto("/");
-  await expect(page.getByTestId("wash-link")).toHaveAccessibleName(
-    "Start a wash (dormitory washing machine site, opens in a new tab)",
+  const card = await openCard(page);
+  await expect(card.locator("summary")).toHaveText("Start a wash");
+  expect((await underMachines(page))[0]).toBe("Machine 1 device number 3351");
+  await expect(card).toContainText("enter your email address and choose “Login using email”");
+  await expect(card.getByTestId("wash-link")).toHaveAccessibleName(
+    "Go to payment (dormitory washing machine site, opens in a new tab)",
   );
-  const guide = page.getByTestId("pay-guide");
-  await guide.getByText("How do I pay for a wash?").click();
-  await expect(guide).toContainText("enter your email address and choose “Login using email”");
-  expect((await payRows(page)).map((r) => r.split(/\s*\t\s*/))).toEqual([
-    ["1", "3351", "by the window"],
-    ["2", "3352", "second from the window"],
-    ["3", "3353", "second from the door"],
-    ["4", "3354", "by the door"],
-  ]);
-  await expect(page.getByTestId("wash-help")).toHaveAttribute("href", "https://pralki.ds.pg.edu.pl/en/help");
-  await expect(page.getByTestId("wash-help")).toHaveAccessibleName("Full instructions (opens in a new tab)");
+  await expect(card.getByTestId("wash-help")).toHaveAttribute("href", "https://pralki.ds.pg.edu.pl/en/help");
+  await expect(card.getByTestId("wash-help")).toHaveAccessibleName("Full instructions (opens in a new tab)");
 });

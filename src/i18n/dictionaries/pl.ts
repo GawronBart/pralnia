@@ -136,25 +136,23 @@ export const pl = {
     loadError: "Nie udało się wczytać suszarki.",
   },
   wash: {
-    button: "Nastawiam pranie",
-    buttonSr: "(strona pralek akademika, otwiera się w nowej karcie)",
-    // Under the button during the room's slot: to type on the washing machine site instead of scanning.
+    title: "Nastawiam pranie",
+    // In the heading during the room's slot: to type on the washing machine site.
     device: "Pralka {machine}, kod urządzenia: {code}",
-  },
-  // How to buy a wash on the dormitory's site (pralki.ds.pg.edu.pl); button names as on that site.
-  payGuide: {
-    title: "Jak zapłacić za pranie?",
-    open: "Wejdź na stronę pralek:",
-    logIn:
-      "Zaloguj się kontem PG. Bez konta PG wpisz swój adres e-mail i wybierz „Zaloguj się używając maila”.",
-    device: "Wpisz kod urządzenia swojej pralki (jest też przy pralce, obok kodu QR).",
-    machine: "Pralka",
-    code: "Kod urządzenia",
-    place: "Gdzie stoi",
-    places: ["przy oknie", "druga od okna", "druga od drzwi", "przy drzwiach"],
+    // Under the drawing (the first two for screen readers only).
+    machine: "Pralka {machine}",
+    code: "kod urządzenia",
     mine: "Twój termin",
-    pay: "Wybierz program i zapłać.",
-    scan: "Pokaż kod kreskowy z telefonu czytnikowi obok pralki (ma jej numer). Kod przyjdzie też e-mailem.",
+    // Button names as on the dormitory's site (pralki.ds.pg.edu.pl).
+    steps: [
+      "Wejdź na stronę pralek (przycisk niżej).",
+      "Zaloguj się kontem PG. Bez konta PG wpisz swój adres e-mail i wybierz „Zaloguj się używając maila”.",
+      "Wpisz kod swojej pralki z rysunku (jest też przy pralce, obok kodu QR).",
+      "Wybierz program i zapłać.",
+      "Pokaż kod kreskowy z telefonu czytnikowi obok pralki (ma jej numer). Kod przyjdzie też e-mailem.",
+    ],
+    pay: "Przejdź do płatności",
+    paySr: "(strona pralek akademika, otwiera się w nowej karcie)",
     help: "Pełna instrukcja",
     newTab: "(otwiera się w nowej karcie)",
   },

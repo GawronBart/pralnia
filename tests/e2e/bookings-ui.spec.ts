@@ -108,8 +108,8 @@ test("a resident books from the plan and the hour table, sees it on the home pag
 
   await page.goto("/");
   await expect(page.getByTestId("next-booking")).toContainText("Najbliższy zapis: pralka 3,");
-  // The booking is weeks ahead: "Nastawiam pranie" is there, outlined, and the card has the calendar.
-  await expect(page.getByTestId("wash-link")).toHaveAttribute("data-primary", "false");
+  // The booking is weeks ahead: "Nastawiam pranie" is there, folded, and the booking has the calendar.
+  await expect(page.getByTestId("wash-card")).toHaveJSProperty("open", false);
   await expect(page.getByTestId("slot-reminders").getByRole("link", { name: "Dodaj do kalendarza" })).toBeVisible();
 
   await page.goto("/zapisy");
@@ -156,11 +156,10 @@ test("after booking, and with a booking ahead, the app asks to turn on notificat
     "Włącz powiadomienia, żeby dostać przypomnienie przed praniem, pytanie „Pranie już wywieszone?” i przypomnienia o zabraniu prania.",
   );
   await expect(card.getByRole("button", { name: "Włącz powiadomienia" })).toBeVisible();
-  // "Nastawiam pranie" under the confirmation: a plain link, outlined for a slot days ahead.
-  const wash = page.getByTestId("wash-link");
-  await expect(wash).toHaveAttribute("href", "https://pralki.ds.pg.edu.pl/");
-  await expect(wash).toHaveAttribute("data-primary", "false");
-  // Days ahead: no machine yet, so no device number.
+  // "Nastawiam pranie" marks the booked machine; days ahead it stays folded, without the number in the heading.
+  const wash = page.getByTestId("wash-card");
+  await expect(wash.getByTestId("wash-machine-2")).toHaveAttribute("data-mine", "true");
+  await expect(wash).toHaveJSProperty("open", false);
   await expect(page.getByTestId("wash-device")).toHaveCount(0);
 
   await page.goto("/");

@@ -12,7 +12,7 @@ import { getDictionary, getLocale } from "@/i18n/server";
 import { washLinksFrom } from "@/lib/wash-link";
 import { ArrowLeft } from "@/components/icons";
 import { Loading } from "@/components/loading";
-import { PayGuide } from "@/components/pay-guide";
+import { WashCard } from "@/components/wash-card";
 import { toReminderBlock } from "@/lib/slot-reminders";
 import { BookingPicker, type PickerDay, type Quota } from "./booking-picker";
 import { CancelBookingForm } from "./cancel-booking-form";
@@ -102,7 +102,7 @@ async function Bookings() {
     .filter((x) => !bookingOver(x, now))
     .sort(byStart);
   const washLinks = washLinksFrom(settings, locale);
-  // The room's slots that hold: the guide to paying opens for them and marks the machine.
+  // The room's slots that hold: "Nastawiam pranie" opens for them and marks the machine.
   const washTerms = visible
     .filter((x) => enabled && (x.fromSheet || x.status === "active"))
     .map((x) => ({ start: slotStartMs(x), end: slotEndMs(x), machine: x.machine }));
@@ -131,8 +131,6 @@ async function Bookings() {
             locale={locale}
             t={b}
             notificationsT={t.notifications}
-            washLinks={washLinks}
-            washT={t.wash}
             reminderBlocks={(upcomingBlocks ?? []).map((row) => toReminderBlock(row, t.slotReminders, locale))}
             remindersT={t.slotReminders}
           />
@@ -184,7 +182,7 @@ async function Bookings() {
         </ul>
       </section>
 
-      <PayGuide terms={washTerms} links={washLinks} now={nowMs} t={t.payGuide} />
+      <WashCard terms={washTerms} links={washLinks} now={nowMs} t={t.wash} planLabel={b.planLabel} />
 
       <p>
         <Link href="/" className="link inline-flex items-center gap-1 text-sm">

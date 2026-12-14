@@ -1,6 +1,6 @@
 // Renders the app's icons from SVG with the Playwright Chromium already
 // installed for tests: `npm run icons`. The washing machine is the one from the
-// laundry plan in /zapisy (src/app/zapisy/laundry-plan.tsx, WasherIcon).
+// laundry plan in /zapisy (src/components/laundry-plan.tsx, WasherIcon).
 //   * icon-*.png, apple-touch-icon.png: the app and its notifications (colour);
 //   * badge-*.png: the small icon in Android's status bar, white on transparent
 //     (Android uses only the alpha channel, so an opaque image shows as a square);

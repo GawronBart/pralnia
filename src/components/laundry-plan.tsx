@@ -1,4 +1,5 @@
-// Part of the booking picker (a Client Component), not an entry of its own.
+// The drawing of the laundry room, part of Client Components (the booking picker,
+// "Nastawiam pranie"), not an entry of its own.
 import type { Dictionary } from "@/i18n/dictionaries/pl";
 import { fill } from "@/i18n/fill";
 import type { Filter } from "@/lib/booking-availability";
@@ -23,10 +24,12 @@ function sideName(group: string, t: T): string {
   return group === "P1" ? t.sideWindow : t.sideDoor;
 }
 
+const COLUMNS = "grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1fr)_1.75rem] gap-2";
+
 /**
- * The plan from public/pralki.png, drawn in the app's colours (both themes).
- * Groups and machines are buttons; the choice shows as a thicker frame and ✓,
- * not by colour alone.
+ * The plan from public/pralki.png, drawn in the app's colours (both themes), to
+ * choose from: groups and machines are buttons; the choice shows as a thicker
+ * frame and ✓, not by colour alone.
  */
 export function LaundryPlan({ filter, onChange, t }: { filter: Filter; onChange: (f: Filter) => void; t: T }) {
   const groupOn = (group: string) => filter.kind === "group" && filter.group === group;
@@ -34,7 +37,7 @@ export function LaundryPlan({ filter, onChange, t }: { filter: Filter; onChange:
 
   return (
     <figure className="space-y-3" aria-label={t.planLabel}>
-      <div className="grid grid-cols-[1.75rem_1fr_1fr_1.75rem] items-end gap-2">
+      <div className={`${COLUMNS} items-end`}>
         <WindowIcon />
         {GROUPS.map(({ group, machines, color }) => (
           <div key={group} className="space-y-1.5">
@@ -44,16 +47,10 @@ export function LaundryPlan({ filter, onChange, t }: { filter: Filter; onChange:
               aria-label={groupName(group, t)}
               data-testid={`plan-group-${group}`}
               onClick={() => onChange({ kind: "group", group })}
-              className={`flex min-h-11 w-full flex-col items-center justify-center rounded-lg ${
-                groupOn(group) ? "outline outline-2 outline-offset-2" : ""
-              }`}
+              className={`${GROUP_HEAD} rounded-lg ${groupOn(group) ? "outline outline-2 outline-offset-2" : ""}`}
               style={{ color, outlineColor: color }}
             >
-              <span className="text-lg font-bold leading-none">
-                {groupOn(group) ? "✓ " : ""}
-                {group}
-              </span>
-              <GroupArrow />
+              <GroupFace group={group} on={groupOn(group)} />
             </button>
             <div className="grid grid-cols-2 gap-1.5">
               {machines.map((machine) => (
@@ -64,16 +61,9 @@ export function LaundryPlan({ filter, onChange, t }: { filter: Filter; onChange:
                   aria-label={fill(t.machineAria, { machine: String(machine), group, side: sideName(group, t) })}
                   data-testid={`plan-machine-${machine}`}
                   onClick={() => onChange({ kind: "machine", machine })}
-                  className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg border bg-surface py-1 ${
-                    machineOn(machine) ? "border-2" : "border-border"
-                  }`}
-                  style={machineOn(machine) ? { borderColor: color } : undefined}
+                  {...tile(machineOn(machine), color)}
                 >
-                  <WasherIcon />
-                  <span className="text-sm font-semibold leading-none">
-                    {machineOn(machine) ? "✓ " : ""}
-                    {machine}
-                  </span>
+                  <MachineFace machine={machine} on={machineOn(machine)} />
                 </button>
               ))}
             </div>
@@ -83,6 +73,106 @@ export function LaundryPlan({ filter, onChange, t }: { filter: Filter; onChange:
       </div>
       <figcaption className="sr-only">{t.planLabel}</figcaption>
     </figure>
+  );
+}
+
+/**
+ * The same plan to read: the device number under each machine, `mine` marked as a
+ * chosen machine above, with "Twój termin". Readers get the numbers row only.
+ */
+export function LaundryCodes({
+  codes,
+  mine,
+  label,
+  t,
+}: {
+  /** Device numbers of machines 1-4 (index 0 = machine 1). */
+  codes: (string | null)[];
+  mine: number[];
+  label: string;
+  t: Pick<Dictionary["wash"], "machine" | "code" | "mine">;
+}) {
+  return (
+    <figure aria-label={label} className="space-y-1">
+      <div className={`${COLUMNS} items-end`} aria-hidden>
+        <WindowIcon />
+        {GROUPS.map(({ group, machines, color }) => (
+          <div key={group} className="space-y-1.5">
+            <div className={GROUP_HEAD} style={{ color }}>
+              <GroupFace group={group} on={false} />
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {machines.map((machine) => (
+                <div key={machine} {...tile(mine.includes(machine), color)}>
+                  <MachineFace machine={machine} on={mine.includes(machine)} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+        <DoorIcon />
+      </div>
+      <div className={COLUMNS}>
+        {GROUPS.map(({ group, machines, color }) => (
+          <ul key={group} className="grid grid-cols-2 gap-1.5 first:col-start-2">
+            {machines.map((machine) => (
+              <li
+                key={machine}
+                className="min-w-0 text-center"
+                style={mine.includes(machine) ? { color } : undefined}
+                data-testid={`wash-machine-${machine}`}
+                data-mine={mine.includes(machine)}
+              >
+                <span className="sr-only">{fill(t.machine, { machine: String(machine) })} </span>
+                {codes[machine - 1] && (
+                  <>
+                    <span className="sr-only">{t.code} </span>
+                    <span className="block text-base leading-tight font-bold break-all tabular-nums min-[360px]:text-xl">
+                      {codes[machine - 1]}
+                    </span>
+                  </>
+                )}
+                {mine.includes(machine) && <span className="block text-xs leading-tight font-semibold"> {t.mine}</span>}
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </figure>
+  );
+}
+
+const GROUP_HEAD = "flex min-h-11 w-full flex-col items-center justify-center";
+
+function GroupFace({ group, on }: { group: string; on: boolean }) {
+  return (
+    <>
+      <span className="text-lg font-bold leading-none">
+        {on ? "✓ " : ""}
+        {group}
+      </span>
+      <GroupArrow />
+    </>
+  );
+}
+
+/** A machine's tile; a chosen one has a thicker frame in the group's colour (drawn inside, so nothing moves). */
+function tile(on: boolean, color: string) {
+  return {
+    className: "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg border border-border bg-surface py-1",
+    style: on ? { borderColor: color, boxShadow: `inset 0 0 0 1px ${color}` } : undefined,
+  };
+}
+
+function MachineFace({ machine, on }: { machine: number; on: boolean }) {
+  return (
+    <>
+      <WasherIcon />
+      <span className="text-sm font-semibold leading-none">
+        {on ? "✓ " : ""}
+        {machine}
+      </span>
+    </>
   );
 }
 

@@ -93,8 +93,8 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
         />
         <Field
           name="wash_url"
-          label="Strona pralek (przycisk „Nastawiam pranie”)"
-          hint="Strona pralek akademika, otwierana w nowej karcie. Puste = bez przycisku."
+          label="Strona pralek (karta „Nastawiam pranie”)"
+          hint="Strona pralek akademika, otwierana w nowej karcie. Puste = bez karty."
           defaultValue={initial.washUrl ?? ""}
           type="url"
           required={false}
@@ -102,7 +102,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
         <Field
           name="wash_help_url"
           label="Instrukcja (PL)"
-          hint="Link „Instrukcja” pod przyciskiem. Puste = bez linku."
+          hint="Link „Pełna instrukcja” w karcie. Puste = bez linku."
           defaultValue={initial.washHelpUrl ?? ""}
           type="url"
           required={false}
@@ -120,7 +120,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
           <p className="muted text-xs">
             Link zastępuje stronę pralek, gdy termin pokoju na tej pralce trwa albo zaczyna się w ciągu 15 min
             (zwykle pusty: bez konta PG trzeba wejść przez stronę pralek). Kod urządzenia: same cyfry, pokazywane
-            pod przyciskiem i w „Jak zapłacić za pranie?”.
+            pod pralkami na rysunku w karcie „Nastawiam pranie”.
           </p>
           <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-3">
             <Field

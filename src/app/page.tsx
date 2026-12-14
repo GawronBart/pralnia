@@ -14,7 +14,7 @@ import { ArrowRight } from "@/components/icons";
 import { Loading } from "@/components/loading";
 import { NotificationsCard } from "@/components/notifications-card";
 import { HangPrompt } from "@/components/hang-prompt";
-import { WashAndHang } from "@/components/wash-link";
+import { WashAndHang } from "@/components/wash-card";
 import { washLinksFrom } from "@/lib/wash-link";
 import { SlotReminders } from "@/components/slot-reminders";
 import { toReminderBlock } from "@/lib/slot-reminders";
@@ -216,7 +216,7 @@ async function Home({ searchParams }: { searchParams: PageProps<"/">["searchPara
           hangLabel={t.home.hang}
           promptBlocks={hangBlocks}
           t={t.wash}
-          payT={t.payGuide}
+          planLabel={t.bookings.planLabel}
         />
       </section>
 

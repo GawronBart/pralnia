@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { nextWashChange, type WashTerm } from "@/lib/wash-link";
 
-/** The time for the washing link and the guide, kept right also on a page left open (a slot starts or ends). */
+/** The time for "Nastawiam pranie", kept right also on a page left open (a slot starts or ends). */
 export function useWashNow(terms: WashTerm[], initialNow: number): number {
   const [now, setNow] = useState(initialNow);
   const synced = useRef(false);

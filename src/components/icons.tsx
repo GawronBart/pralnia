@@ -16,6 +16,15 @@ export function ArrowRight() {
   );
 }
 
+/** The state of a folded card (turned over when open). */
+export function ChevronDown() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-5 w-5 shrink-0" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.75">
+      <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 /** A link that leaves the app (opens another site in a new tab). */
 export function ExternalLink({ small = false }: { small?: boolean }) {
   return (

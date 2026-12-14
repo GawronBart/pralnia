@@ -5,12 +5,10 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/pl";
 import { fill } from "@/i18n/fill";
 import { Availability, groupOf, MAX_HOURS, type Column, type Filter, type Taken } from "@/lib/booking-availability";
-import { bookingDay, bookingHours, bookingWhen, shortDate, slotEndMs, slotStartMs, weekStart } from "@/lib/booking-format";
-import type { WashLinks, WashTerm } from "@/lib/wash-link";
+import { bookingDay, bookingHours, bookingWhen, shortDate, slotStartMs, weekStart } from "@/lib/booking-format";
 import { bookAction, type BookingState } from "./actions";
-import { groupColor, groupName, LaundryPlan } from "./laundry-plan";
+import { groupColor, groupName, LaundryPlan } from "@/components/laundry-plan";
 import { NotificationsCard } from "@/components/notifications-card";
-import { WashLink } from "@/components/wash-link";
 import { SlotReminders } from "@/components/slot-reminders";
 import type { ReminderBlock } from "@/lib/slot-reminders";
 
@@ -30,8 +28,6 @@ type Props = {
   /** For the prompt to turn on notifications after a booking. */
   notificationsT: Dictionary["notifications"];
   /** "Nastawiam pranie" after a booking. */
-  washLinks: WashLinks;
-  washT: Dictionary["wash"];
   /** The room's coming blocks (refreshed after a booking): the calendar for the new one. */
   reminderBlocks: ReminderBlock[];
   remindersT: Dictionary["slotReminders"];
@@ -59,8 +55,6 @@ export function BookingPicker({
   locale,
   t,
   notificationsT,
-  washLinks,
-  washT,
   reminderBlocks,
   remindersT,
 }: Props) {
@@ -76,32 +70,27 @@ export function BookingPicker({
   const status = useRef<HTMLParagraphElement>(null);
   const booked = useRef(false);
   const [sheetError, setSheetError] = useState<string | null>(null);
-  // The slot just booked, for "Nastawiam pranie" under the confirmation.
-  const [bookedTerm, setBookedTerm] = useState<{ term: WashTerm; at: number } | null>(null);
+  // When the slot just booked starts, for the calendar under the confirmation.
+  const [bookedStart, setBookedStart] = useState<number | null>(null);
   const [state, formAction, pending] = useActionState(async (prev: BookingState, formData: FormData) => {
     const result = await bookAction(prev, formData);
     setSheetError(result.error ?? null);
     if (result.ok) {
       booked.current = true;
       sheet.current?.close();
-      const slot = {
-        slot_date: String(formData.get("date")),
-        first_hour: Number(formData.get("firstHour")),
-        hours: Number(formData.get("hours")),
-      };
-      setBookedTerm({
-        term: { start: slotStartMs(slot), end: slotEndMs(slot), machine: Number(formData.get("machine")) },
-        at: Date.now(),
-      });
+      setBookedStart(
+        slotStartMs({ slot_date: String(formData.get("date")), first_hour: Number(formData.get("firstHour")) }),
+      );
     }
     return result;
   }, {});
 
   const day = days.find((d) => d.date === date) ?? null;
   // The block the new booking belongs to (the page data refreshes after booking).
-  const bookedBlock = bookedTerm
-    ? (reminderBlocks.find((b) => b.startsAt <= bookedTerm.term.start && bookedTerm.term.start < b.endsAt) ?? null)
-    : null;
+  const bookedBlock =
+    bookedStart === null
+      ? null
+      : (reminderBlocks.find((b) => b.startsAt <= bookedStart && bookedStart < b.endsAt) ?? null);
   const weeks = [...new Set(days.map((d) => weekStart(d.date)))];
   const quotaWeek = date ? weekStart(date) : (weeks[0] ?? null);
   const quota = quotaWeek ? quotas[quotaWeek] : undefined;
@@ -237,7 +226,6 @@ export function BookingPicker({
           <p ref={status} tabIndex={-1} className="notice outline-none" role="status">
             {state.ok}
           </p>
-          {bookedTerm && <WashLink terms={[bookedTerm.term]} links={washLinks} now={bookedTerm.at} t={washT} />}
           {bookedBlock && <SlotReminders block={bookedBlock} t={remindersT} />}
           <NotificationsCard t={notificationsT} compact dismissible lead={notificationsT.leadBooked} />
         </>
