@@ -170,9 +170,9 @@ select throws_ok(
 );
 select is((select count(*)::int from public.admin_emails), 0, 'resident cannot see admin emails');
 
-update public.settings set weekly_room_washes = 10;
+update public.settings set weekly_washes_per_person = 10;
 reset role;
-select isnt((select weekly_room_washes from public.settings), 10, 'resident cannot change settings');
+select isnt((select weekly_washes_per_person from public.settings), 10, 'resident cannot change settings');
 
 -- ---------------------------------------------------------------------------
 -- RLS as an admin
@@ -212,8 +212,8 @@ select throws_ok(
   null,
   'two letters are rejected'
 );
-update public.settings set weekly_room_washes = 4;
-select is((select weekly_room_washes from public.settings), 4, 'admin can change settings');
+update public.settings set weekly_washes_per_person = 4;
+select is((select weekly_washes_per_person from public.settings), 4, 'admin can change settings');
 
 -- ---------------------------------------------------------------------------
 -- Anonymous

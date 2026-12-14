@@ -231,14 +231,14 @@ isOneToOne: false
                   ]
                 },"rooms": {
                   Row: {
-                    "active": boolean,"code": string,"created_at": string
+                    "active": boolean,"code": string,"created_at": string,"seats": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"code": string,"created_at"?: string
+                    "active"?: boolean,"code": string,"created_at"?: string,"seats"?: number
                   }
                   Update: {
-                    "active"?: boolean,"code"?: string,"created_at"?: string
+                    "active"?: boolean,"code"?: string,"created_at"?: string,"seats"?: number
                   }
                   Relationships: [
                     
@@ -279,14 +279,14 @@ isOneToOne: false
                   ]
                 },"settings": {
                   Row: {
-                    "admin_escalation_reminder": number,"after_wash_max": number,"after_wash_minutes": number | null,"after_wash_repeat_minutes": number,"booking_cancel_deadline_minutes": number | null,"booking_reminder_minutes": number | null,"bookings_mode": string,"collect_reminder_time": string,"day_boundary_time": string,"hang_grace_minutes": number | null,"id": boolean,"photo_retention_days": number,"quiet_hours_end": string,"quiet_hours_start": string,"repeat_interval_minutes": (number)[],"session_retention_days": number,"sheet_url": string | null,"updated_at": string,"updated_by": string | null,"wash_device_code_1": string | null,"wash_device_code_2": string | null,"wash_device_code_3": string | null,"wash_device_code_4": string | null,"wash_help_url": string | null,"wash_help_url_en": string | null,"wash_url": string | null,"wash_url_machine_1": string | null,"wash_url_machine_2": string | null,"wash_url_machine_3": string | null,"wash_url_machine_4": string | null,"weekly_room_washes": number | null
+                    "admin_escalation_reminder": number,"after_wash_max": number,"after_wash_minutes": number | null,"after_wash_repeat_minutes": number,"booking_cancel_deadline_minutes": number | null,"booking_reminder_minutes": number | null,"bookings_mode": string,"collect_reminder_time": string,"day_boundary_time": string,"hang_grace_minutes": number | null,"id": boolean,"photo_retention_days": number,"quiet_hours_end": string,"quiet_hours_start": string,"repeat_interval_minutes": (number)[],"session_retention_days": number,"sheet_url": string | null,"updated_at": string,"updated_by": string | null,"wash_device_code_1": string | null,"wash_device_code_2": string | null,"wash_device_code_3": string | null,"wash_device_code_4": string | null,"wash_help_url": string | null,"wash_help_url_en": string | null,"wash_url": string | null,"wash_url_machine_1": string | null,"wash_url_machine_2": string | null,"wash_url_machine_3": string | null,"wash_url_machine_4": string | null,"weekly_washes_per_person": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "admin_escalation_reminder"?: number,"after_wash_max"?: number,"after_wash_minutes"?: number | null,"after_wash_repeat_minutes"?: number,"booking_cancel_deadline_minutes"?: number | null,"booking_reminder_minutes"?: number | null,"bookings_mode"?: string,"collect_reminder_time"?: string,"day_boundary_time"?: string,"hang_grace_minutes"?: number | null,"id"?: boolean,"photo_retention_days"?: number,"quiet_hours_end"?: string,"quiet_hours_start"?: string,"repeat_interval_minutes"?: (number)[],"session_retention_days"?: number,"sheet_url"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"wash_device_code_1"?: string | null,"wash_device_code_2"?: string | null,"wash_device_code_3"?: string | null,"wash_device_code_4"?: string | null,"wash_help_url"?: string | null,"wash_help_url_en"?: string | null,"wash_url"?: string | null,"wash_url_machine_1"?: string | null,"wash_url_machine_2"?: string | null,"wash_url_machine_3"?: string | null,"wash_url_machine_4"?: string | null,"weekly_room_washes"?: number | null
+                    "admin_escalation_reminder"?: number,"after_wash_max"?: number,"after_wash_minutes"?: number | null,"after_wash_repeat_minutes"?: number,"booking_cancel_deadline_minutes"?: number | null,"booking_reminder_minutes"?: number | null,"bookings_mode"?: string,"collect_reminder_time"?: string,"day_boundary_time"?: string,"hang_grace_minutes"?: number | null,"id"?: boolean,"photo_retention_days"?: number,"quiet_hours_end"?: string,"quiet_hours_start"?: string,"repeat_interval_minutes"?: (number)[],"session_retention_days"?: number,"sheet_url"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"wash_device_code_1"?: string | null,"wash_device_code_2"?: string | null,"wash_device_code_3"?: string | null,"wash_device_code_4"?: string | null,"wash_help_url"?: string | null,"wash_help_url_en"?: string | null,"wash_url"?: string | null,"wash_url_machine_1"?: string | null,"wash_url_machine_2"?: string | null,"wash_url_machine_3"?: string | null,"wash_url_machine_4"?: string | null,"weekly_washes_per_person"?: number | null
                   }
                   Update: {
-                    "admin_escalation_reminder"?: number,"after_wash_max"?: number,"after_wash_minutes"?: number | null,"after_wash_repeat_minutes"?: number,"booking_cancel_deadline_minutes"?: number | null,"booking_reminder_minutes"?: number | null,"bookings_mode"?: string,"collect_reminder_time"?: string,"day_boundary_time"?: string,"hang_grace_minutes"?: number | null,"id"?: boolean,"photo_retention_days"?: number,"quiet_hours_end"?: string,"quiet_hours_start"?: string,"repeat_interval_minutes"?: (number)[],"session_retention_days"?: number,"sheet_url"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"wash_device_code_1"?: string | null,"wash_device_code_2"?: string | null,"wash_device_code_3"?: string | null,"wash_device_code_4"?: string | null,"wash_help_url"?: string | null,"wash_help_url_en"?: string | null,"wash_url"?: string | null,"wash_url_machine_1"?: string | null,"wash_url_machine_2"?: string | null,"wash_url_machine_3"?: string | null,"wash_url_machine_4"?: string | null,"weekly_room_washes"?: number | null
+                    "admin_escalation_reminder"?: number,"after_wash_max"?: number,"after_wash_minutes"?: number | null,"after_wash_repeat_minutes"?: number,"booking_cancel_deadline_minutes"?: number | null,"booking_reminder_minutes"?: number | null,"bookings_mode"?: string,"collect_reminder_time"?: string,"day_boundary_time"?: string,"hang_grace_minutes"?: number | null,"id"?: boolean,"photo_retention_days"?: number,"quiet_hours_end"?: string,"quiet_hours_start"?: string,"repeat_interval_minutes"?: (number)[],"session_retention_days"?: number,"sheet_url"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"wash_device_code_1"?: string | null,"wash_device_code_2"?: string | null,"wash_device_code_3"?: string | null,"wash_device_code_4"?: string | null,"wash_help_url"?: string | null,"wash_help_url_en"?: string | null,"wash_url"?: string | null,"wash_url_machine_1"?: string | null,"wash_url_machine_2"?: string | null,"wash_url_machine_3"?: string | null,"wash_url_machine_4"?: string | null,"weekly_washes_per_person"?: number | null
                   }
                   Relationships: [
                     
@@ -561,6 +561,9 @@ isOneToOne: false
 "current_user_has_access":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"default_room_seats":
+{ Args: { "code": string }; Returns: number
+                           },
 "disable_invite":
 { Args: { "invite_id": string }; Returns: undefined
                            },
@@ -673,6 +676,9 @@ isOneToOne: false
 { Args: { "token"?: string }; Returns: {
               "aliases": (string)[],"code": string
             }[]
+                           },
+"room_wash_limit":
+{ Args: { "room": string }; Returns: number
                            },
 "room_washes":
 { Args: { "from_date": string,"room": string,"to_date": string }; Returns: number

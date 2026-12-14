@@ -130,9 +130,11 @@ test("admin imports rooms with preview and toggles a room", async ({ page }) => 
   await expect(page.getByRole("status")).toContainText("Dodano: 2");
   await expect(textarea).toHaveValue("");
 
-  const row = page.getByRole("listitem").filter({ hasText: `${base + 1}A` });
+  const row = page.getByRole("listitem").filter({ has: page.getByText(`${base + 1}A`, { exact: true }) });
   const bareRow = page.getByRole("listitem").filter({ has: page.getByText(String(base), { exact: true }) });
-  // No seats any more: any number of phones per room.
+  // People in the room (for the limit), not phones: a bare number = 2, letter A = 1.
+  await expect(page.getByLabel(`Liczba osób w pokoju ${base}`, { exact: true })).toHaveValue("2");
+  await expect(page.getByLabel(`Liczba osób w pokoju ${base + 1}A`, { exact: true })).toHaveValue("1");
   await expect(bareRow.getByTestId("room-phones")).toHaveText("0 tel.");
 
   await row.getByRole("button", { name: "Wyłącz" }).click();
@@ -143,7 +145,7 @@ test("admin settings validate and save", async ({ page }) => {
   await login(page, "s000001@student.pg.edu.pl");
   await page.goto("/admin/ustawienia");
 
-  const limit = page.getByLabel("Limit prań na pokój tygodniowo");
+  const limit = page.getByLabel("Limit prań na osobę tygodniowo");
   const before = await limit.inputValue();
   await limit.fill("60");
   await page.getByRole("button", { name: "Zapisz ustawienia" }).click();
@@ -162,7 +164,7 @@ test("admin settings validate and save", async ({ page }) => {
   await page.getByLabel("Wiadomość do adminów przy przypomnieniu nr").fill("3");
   await page.getByRole("button", { name: "Zapisz ustawienia" }).click();
   await expect(page.getByRole("status")).toContainText("Zapisano");
-  expect(psql("select weekly_room_washes || ' ' || repeat_interval_minutes::text || ' ' || admin_escalation_reminder from settings"))
+  expect(psql("select weekly_washes_per_person || ' ' || repeat_interval_minutes::text || ' ' || admin_escalation_reminder from settings"))
     .toBe("3 {720,180,600} 3");
 
   // Leave the settings as they were (other tests rely on the default limits).

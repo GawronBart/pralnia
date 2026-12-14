@@ -45,9 +45,9 @@ export async function makeJpeg(page: Page, label: string) {
  * A room that did not exist before, so entries left by earlier runs never get
  * in the way (a random code alone sometimes hit a room already in use).
  */
-export async function freshRoom(): Promise<string> {
+export async function freshRoom(letter: "A" | "B" = "A"): Promise<string> {
   for (let attempt = 0; attempt < 50; attempt++) {
-    const code = `${10000 + Math.floor(Math.random() * 89999)}A`;
+    const code = `${10000 + Math.floor(Math.random() * 89999)}${letter}`;
     const { data, error } = await adminClient()
       .from("rooms")
       .upsert({ code, active: true }, { onConflict: "code", ignoreDuplicates: true })

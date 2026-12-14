@@ -27,7 +27,7 @@ async function Settings() {
       </div>
       <SettingsForm
         initial={{
-          weeklyRoomWashes: data.weekly_room_washes,
+          weeklyWashesPerPerson: data.weekly_washes_per_person,
           sheetUrl: data.sheet_url,
           collectReminderTime: data.collect_reminder_time.slice(0, 5),
           dayBoundaryTime: data.day_boundary_time.slice(0, 5),

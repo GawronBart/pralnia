@@ -80,7 +80,7 @@ test("a resident books from the plan and the hour table, sees it on the home pag
   await expect(page.getByTestId("hours-value")).toHaveText("2 h");
   // The chosen machine and hours are marked in the table under the sheet.
   await expect(page.getByTestId("cell-15-3")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByTestId("quotas")).toContainText("zostało 3 z 3 prań");
+  await expect(page.getByTestId("quotas")).toContainText("Wykorzystane 0 z 3 prań w tygodniu od");
   await expect(page.getByTestId("booking-summary")).toContainText(`Pokój ${room}, pralka 3,`);
   await expect(page.getByTestId("booking-summary")).toContainText("14:00-16:00");
   await bookingSheet.getByRole("button", { name: "Zapisz", exact: true }).click();
@@ -95,7 +95,7 @@ test("a resident books from the plan and the hour table, sees it on the home pag
   );
 
   // The table always shows taken cells: the room's own are marked, the rest stays free.
-  await expect(page.getByTestId("quotas")).toContainText("zostało 1 z 3 prań");
+  await expect(page.getByTestId("quotas")).toContainText("Wykorzystane 2 z 3 prań w tygodniu od");
   await expect(page.getByTestId("cell-14-3")).toBeDisabled();
   await expect(page.getByTestId("cell-14-3")).toHaveAttribute("data-state", "mine");
   await expect(page.getByTestId("cell-14-3")).toContainText("Twój pokój");
@@ -132,7 +132,7 @@ test("over the limit there is nothing more to book", async ({ browser }) => {
   await expect(page.getByTestId("hours-plus")).toBeDisabled();
   await page.getByRole("dialog").getByRole("button", { name: "Zapisz", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Zapisano");
-  await expect(page.getByTestId("quotas")).toContainText("zostało 0 z 3 prań");
+  await expect(page.getByTestId("quotas")).toContainText("Wykorzystane 3 z 3 prań w tygodniu od");
   await page.getByTestId(`day-${sheet.day(4)}`).click();
   await page.getByTestId("cell-10-1").click();
   await expect(page.getByRole("dialog").getByText("Limit na ten tydzień jest wykorzystany.")).toBeVisible();
@@ -201,7 +201,7 @@ test("the booking screen in English", async ({ browser }) => {
   await expect(bookingSheet).not.toContainText("Someone has just taken");
   await bookingSheet.getByRole("button", { name: "Book", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Booked: machine 3,");
-  await expect(page.getByTestId("quotas")).toContainText("2 of 3 washes left");
+  await expect(page.getByTestId("quotas")).toContainText("1 of 3 washes used in the week of");
   await expect(page.getByTestId("cell-19-3")).toHaveAccessibleName("Machine 3, 19:00-20:00, Your room");
   await expect(page.getByTestId("notifications-card")).toContainText(
     "Turn on notifications to get a reminder before washing, the question “Is your laundry hung up?” and reminders to collect your laundry.",

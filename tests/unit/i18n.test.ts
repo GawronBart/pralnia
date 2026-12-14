@@ -72,7 +72,7 @@ describe("translateDbMessage", () => {
       "This booking goes over the room's limit for the week of 26.10: 1 of 3 washes left.",
     );
     // The format() template in the migration has a dictionary entry.
-    const sql = readFileSync(path.join(__dirname, "../../supabase/migrations/20261126030000_device_accounts.sql"), "utf8");
+    const sql = readFileSync(path.join(__dirname, "../../supabase/migrations/20261214000000_washes_per_person.sql"), "utf8");
     const templates = [...sql.matchAll(/format\('(Zapis przekracza[^']+)'/g)].map((m) => m[1]);
     expect(templates).toHaveLength(1);
     for (const template of templates) {

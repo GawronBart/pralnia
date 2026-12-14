@@ -6,8 +6,8 @@ About 230 residents use it every day: **https://pralnia-ds3.vercel.app**
 ## What it does
 
 - **Washing machine schedule.** The dorm keeps its schedule in a Google Sheet. The app reads it every
-  30 seconds and lets residents book hours, writing the room number into the sheet. Weekly limits
-  per room are checked automatically.
+  30 seconds and lets residents book hours, writing the room number into the sheet. Weekly
+  limits (washes per person times the people in the room) are checked automatically.
 - **Drying rack.** Residents tap "I'm hanging my laundry" after washing. The app counts how long it has
   been on the rack and who should collect it.
 - **Reminders.** Push notifications before a booking, after it ("is your laundry on the rack yet?") and

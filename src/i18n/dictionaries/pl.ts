@@ -256,7 +256,8 @@ export const pl = {
   bookings: {
     title: "Zapisy na pranie",
     off: "Zapisy na pranie są wyłączone.",
-    quota: "Tydzień od {week}: zostało {left} z {limit} prań",
+    quotaThisWeek: "Wykorzystane {used} z {limit} prań w tym tygodniu",
+    quota: "Wykorzystane {used} z {limit} prań w tygodniu od {week}",
     noDays: "W grafiku nie ma jeszcze terminów do zapisu.",
     planLabel: "Schemat pralni: okno po lewej, drzwi po prawej",
     groupP1: "P1 (przy oknie)",

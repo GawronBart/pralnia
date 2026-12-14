@@ -183,9 +183,9 @@ select is(
 reset role;
 
 -- ---------------------------------------------------------------------------
--- Limit per room: washes a week (one wash = one machine for one hour)
+-- Limit per room: 3 washes a week per person (one wash = one machine for one hour)
 -- ---------------------------------------------------------------------------
-update public.settings set weekly_room_washes = 3;
+update public.settings set weekly_washes_per_person = 3;
 insert into public.rooms (code) values ('9906A1'), ('9906A2');
 insert into public.schedule_slots (slot_date, hour, machine, raw_value, normalized_value, room_code, status)
 select '2031-03-06', h, m, '9902A', '9902A', '9902A', 'ok'
@@ -193,7 +193,7 @@ select '2031-03-06', h, m, '9902A', '9902A', '9902A', 'ok'
 insert into public.schedule_slots (slot_date, hour, machine, raw_value, normalized_value, room_code, status)
 select '2031-03-07', h, 1, '9902A', '9902A', '9902A', 'ok' from generate_series(10, 12) as h; -- 3 on Friday
 insert into public.schedule_slots (slot_date, hour, machine, raw_value, normalized_value, room_code, status)
-select '2031-03-08', h, 1, '9902B', '9902B', '9902B', 'ok' from generate_series(10, 11) as h; -- 9902B: 1 + 2
+select '2031-03-08', h, 1, '9902B', '9902B', '9902B', 'ok' from generate_series(10, 14) as h; -- 9902B: 1 + 5 of 6
 -- Segment 9906A1 + 9906A2: 4 entries as a segment + 1 of 9906A1 on Sunday.
 insert into public.schedule_slots (slot_date, hour, machine, raw_value, normalized_value, room_code, status, segment_rooms)
 select '2031-03-09', h, 1, '9906', '9906', null, 'segment', array['9906A1', '9906A2']
@@ -217,7 +217,7 @@ select is(
   0,
   'a segment''s entries count for no room'
 );
-update public.settings set weekly_room_washes = null;
+update public.settings set weekly_washes_per_person = null;
 select is(
   (select count(*)::int from public.limit_violations('2031-03-03', '2031-03-09')),
   0,

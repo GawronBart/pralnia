@@ -86,9 +86,9 @@ test("admin resolves unclear entries and sees limit violations", async ({ page }
   // Locally the real sheet brings dozens of room suggestions; the page is long.
   test.setTimeout(90_000);
   const savedUrl = psql("select coalesce(sheet_url, '') from settings");
-  const savedLimit = psql("select coalesce(weekly_room_washes::text, 'null') from settings");
+  const savedLimit = psql("select coalesce(weekly_washes_per_person::text, 'null') from settings");
   // No sheet while this test runs, so the 5-minute sync cannot replace the test data.
-  psql("update settings set sheet_url = null, weekly_room_washes = 3");
+  psql("update settings set sheet_url = null, weekly_washes_per_person = 3");
   const n = 10000 + Math.floor(Math.random() * 89000);
   const [room, bare, newRoom] = [`${n}A`, `${n + 1}`, `${n + 2}C`];
   const monday = psql("select date_trunc('week', (now() at time zone 'Europe/Warsaw')::date)::date");
@@ -141,7 +141,7 @@ test("admin resolves unclear entries and sees limit violations", async ({ page }
     psql(`delete from schedule_slots where normalized_value in ('${room}', '${bare}', '${newRoom}')`);
     psql(`delete from sheet_issues where normalized_value in ('${bare}', '${newRoom}')`);
     psql(`update settings set sheet_url = ${savedUrl ? `'${savedUrl}'` : "null"},
-          weekly_room_washes = ${savedLimit}`);
+          weekly_washes_per_person = ${savedLimit}`);
   }
 });
 

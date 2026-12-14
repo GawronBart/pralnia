@@ -189,6 +189,18 @@ export async function setRoomActiveAction(formData: FormData): Promise<void> {
   revalidatePath("/admin/pokoje");
 }
 
+/** People living in a room (1 or 2): the room's weekly limit is the limit per person times this. */
+export async function setRoomSeatsAction(code: string, seats: number): Promise<FormResult> {
+  await requireAdmin();
+  if (!isValidRoomCode(code) || (seats !== 1 && seats !== 2)) return { error: "Nieprawidłowa liczba osób." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("rooms").update({ seats }).eq("code", code).select("code");
+  if (error || data.length === 0) return { error: "Nie udało się zapisać liczby osób." };
+  revalidatePath("/admin/pokoje");
+  return { ok: "Zapisano" };
+}
+
 // ---------------------------------------------------------------------------
 // Settings
 // ---------------------------------------------------------------------------
@@ -225,7 +237,7 @@ export async function saveSettingsAction(_prev: FormResult, formData: FormData):
 
   // Empty limit field = limit switched off.
   const optionalInt = (name: string) => (get(name).trim() === "" ? null : Number(get(name)));
-  const weeklyWashes = optionalInt("weekly_room_washes");
+  const weeklyWashes = optionalInt("weekly_washes_per_person");
   const sheetUrl = get("sheet_url").trim();
   const reminderTime = get("collect_reminder_time");
   const dayBoundary = get("day_boundary_time");
@@ -256,7 +268,7 @@ export async function saveSettingsAction(_prev: FormResult, formData: FormData):
 
   const errors: string[] = [];
   if (weeklyWashes !== null && (!Number.isInteger(weeklyWashes) || weeklyWashes < 1 || weeklyWashes > 50))
-    errors.push("Limit prań na pokój tygodniowo: liczba całkowita od 1 do 50 (puste = bez limitu).");
+    errors.push("Limit prań na osobę tygodniowo: liczba całkowita od 1 do 50 (puste = bez limitu).");
   if (sheetUrl && !spreadsheetId(sheetUrl))
     errors.push("Link do arkusza: wklej adres https://docs.google.com/spreadsheets/d/....");
   if (!/^\d{2}:\d{2}$/.test(reminderTime)) errors.push("Przypomnienie o godzinie: podaj godzinę w formacie GG:MM.");
@@ -297,7 +309,7 @@ export async function saveSettingsAction(_prev: FormResult, formData: FormData):
   const { error } = await supabase
     .from("settings")
     .update({
-      weekly_room_washes: weeklyWashes,
+      weekly_washes_per_person: weeklyWashes,
       sheet_url: sheetUrl || null,
       collect_reminder_time: reminderTime,
       day_boundary_time: dayBoundary,

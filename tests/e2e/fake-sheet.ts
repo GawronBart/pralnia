@@ -52,7 +52,7 @@ export async function startFakeSheet(): Promise<FakeSheet> {
   const saved = psql("select row_to_json(s)::text from settings s");
   psql(`update settings set bookings_mode = 'on', booking_cancel_deadline_minutes = null, booking_reminder_minutes = 30,
         quiet_hours_start = '00:00', quiet_hours_end = '00:00',
-        weekly_room_washes = 3`);
+        weekly_washes_per_person = 3`);
   // Leftovers of earlier runs: the test weeks start empty.
   psql(`delete from schedule_slots where slot_date between '${monday}' and '${monday}'::date + 13`);
   psql(`delete from schedule_columns where slot_date between '${monday}' and '${monday}'::date + 13`);
@@ -79,7 +79,7 @@ export async function startFakeSheet(): Promise<FakeSheet> {
             booking_cancel_deadline_minutes = ${s.booking_cancel_deadline_minutes ?? "null"},
             booking_reminder_minutes = ${s.booking_reminder_minutes ?? "null"},
             quiet_hours_start = '${s.quiet_hours_start}', quiet_hours_end = '${s.quiet_hours_end}',
-            weekly_room_washes = ${s.weekly_room_washes ?? "null"}`);
+            weekly_washes_per_person = ${s.weekly_washes_per_person ?? "null"}`);
     },
   };
 }

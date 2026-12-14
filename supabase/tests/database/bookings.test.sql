@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(44);
 
--- A room may wash 3 times a week (one wash = one machine for one hour), with any number of
+-- 3 washes a week per person (one wash = one machine for one hour; 215A = 1 person), any number of
 -- phones. g0, g1 live in 215A, g2 in 212B, g3 is an admin.
 insert into public.admin_emails (email) values ('s900093@student.pg.edu.pl');
 insert into auth.users (id, email) values
@@ -15,7 +15,7 @@ insert into auth.users (id, email) values
 update public.profiles set room_code = '215A'
  where id in ('00000000-0000-0000-0000-0000000000a0', '00000000-0000-0000-0000-0000000000a1');
 update public.profiles set room_code = '212B' where id = '00000000-0000-0000-0000-0000000000a2';
-update public.settings set weekly_room_washes = 3,
+update public.settings set weekly_washes_per_person = 3,
                            booking_cancel_deadline_minutes = null, bookings_mode = 'off';
 
 -- Wednesday eight weeks ahead (beyond the real sheet's and the e2e tests' weeks), nothing in that week yet.
@@ -171,7 +171,7 @@ select is(
 
 -- The rest is not about the limit.
 reset role;
-update public.settings set weekly_room_washes = 10;
+update public.settings set weekly_washes_per_person = 10;
 set local role service_role;
 
 -- ---------------------------------------------------------------------------
@@ -276,7 +276,7 @@ select throws_ok(
 select is(
   (select used_washes || '/' || limit_washes || ' ' || room_code
      from public.my_booking_quota((select d from t where name = 'day'))),
-  '4/10 212B', 'the quota shows the room''s planned washes and limit'
+  '4/20 212B', 'the quota shows the room''s planned washes and limit'
 );
 select ok(
   (select bool_and(mine) from public.booking_grid((select d from t where name = 'day'), (select d from t where name = 'day'))

@@ -8,7 +8,7 @@ test("after a validation error the settings form keeps everything the admin type
   await login(page, TEST_ADMIN);
   await page.goto("/admin/ustawienia");
   await page.getByLabel("Zapisy w aplikacji").selectOption("on");
-  await page.getByLabel("Limit prań na pokój tygodniowo").fill("5");
+  await page.getByLabel("Limit prań na osobę tygodniowo").fill("5");
   await page.getByLabel("Cisza nocna od").fill("22:30");
   await page.getByLabel("Przypomnienie o godzinie").fill("20:15");
   await page.getByLabel("Kolejne przypomnienia po (h)").fill("12; 3; 1,5");
@@ -17,7 +17,7 @@ test("after a validation error the settings form keeps everything the admin type
   await expect(formError(page)).toContainText("Przypomnienie przed praniem: od 1 do 1440 min");
 
   await expect(page.getByLabel("Zapisy w aplikacji")).toHaveValue("on");
-  await expect(page.getByLabel("Limit prań na pokój tygodniowo")).toHaveValue("5");
+  await expect(page.getByLabel("Limit prań na osobę tygodniowo")).toHaveValue("5");
   await expect(page.getByLabel("Cisza nocna od")).toHaveValue("22:30");
   await expect(page.getByLabel("Przypomnienie o godzinie")).toHaveValue("20:15");
   await expect(page.getByLabel("Kolejne przypomnienia po (h)")).toHaveValue("12; 3; 1,5");

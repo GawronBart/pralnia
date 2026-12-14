@@ -5,7 +5,7 @@ import { hoursListInput, minutesToHoursInput } from "@/lib/format";
 import { saveSettingsAction, type FormResult } from "../actions";
 
 export type SettingsValues = {
-  weeklyRoomWashes: number | null;
+  weeklyWashesPerPerson: number | null;
   sheetUrl: string | null;
   collectReminderTime: string;
   dayBoundaryTime: string;
@@ -55,10 +55,10 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
           required={false}
         />
         <Field
-          name="weekly_room_washes"
-          label="Limit prań na pokój tygodniowo"
-          hint="Jedno pranie = jedna pralka na godzinę. Pon.-nd., zapisy z aplikacji i wpisy pokoju w arkuszu. Puste = bez limitu."
-          defaultValue={initial.weeklyRoomWashes === null ? "" : String(initial.weeklyRoomWashes)}
+          name="weekly_washes_per_person"
+          label="Limit prań na osobę tygodniowo"
+          hint="Limit pokoju = ten limit razy liczba osób w pokoju (zakładka Pokoje). Jedno pranie = jedna pralka na godzinę. Pon.-nd., zapisy z aplikacji i wpisy pokoju w arkuszu. Puste = bez limitu."
+          defaultValue={initial.weeklyWashesPerPerson === null ? "" : String(initial.weeklyWashesPerPerson)}
           inputMode="numeric"
           required={false}
         />

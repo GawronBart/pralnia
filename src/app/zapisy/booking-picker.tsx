@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/pl";
 import { fill } from "@/i18n/fill";
 import { Availability, groupOf, MAX_HOURS, type Column, type Filter, type Taken } from "@/lib/booking-availability";
-import { bookingDay, bookingHours, bookingWhen, shortDate, slotStartMs, weekStart } from "@/lib/booking-format";
+import { bookingDay, bookingHours, bookingWhen, quotaText, slotStartMs, weekStart } from "@/lib/booking-format";
 import { bookAction, type BookingState } from "./actions";
 import { groupColor, groupName, LaundryPlan } from "@/components/laundry-plan";
 import { NotificationsCard } from "@/components/notifications-card";
@@ -174,7 +174,7 @@ export function BookingPicker({
         <legend className="section-label">{t.dayLegend}</legend>
         {quota && quota.limit !== null && quotaWeek && (
           <p className="text-sm tabular-nums" data-testid="quotas">
-            {fill(t.quota, { week: shortDate(quotaWeek), left: String(left), limit: String(quota.limit) })}
+            {quotaText(t, { used: quota.used, limit: quota.limit }, quotaWeek, now.date)}
           </p>
         )}
         <div className="space-y-1.5">

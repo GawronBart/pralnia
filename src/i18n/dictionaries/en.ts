@@ -243,7 +243,8 @@ export const en: Dictionary = {
   bookings: {
     title: "Laundry bookings",
     off: "Laundry bookings are turned off.",
-    quota: "Week of {week}: {left} of {limit} washes left",
+    quotaThisWeek: "{used} of {limit} washes used this week",
+    quota: "{used} of {limit} washes used in the week of {week}",
     noDays: "No times available to book yet.",
     planLabel: "Laundry room layout: window on the left, door on the right",
     groupP1: "P1 (window side)",

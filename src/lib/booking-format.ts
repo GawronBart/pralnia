@@ -32,6 +32,20 @@ export function bookingWhen(
   });
 }
 
+/** "Wykorzystane 4 z 6 prań w tym tygodniu" ("w tygodniu od 21.12" for another week, given by its Monday). */
+export function quotaText(
+  t: { quotaThisWeek: string; quota: string },
+  quota: { used: number; limit: number },
+  week: string,
+  today: string,
+): string {
+  return fill(week === weekStart(today) ? t.quotaThisWeek : t.quota, {
+    used: String(quota.used),
+    limit: String(quota.limit),
+    week: shortDate(week),
+  });
+}
+
 /** "21.10" for a YYYY-MM-DD day. */
 export function shortDate(date: string): string {
   const [, month, day] = date.split("-");

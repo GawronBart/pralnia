@@ -4,6 +4,7 @@ import {
   bookingHours,
   bookingOver,
   bookingWhen,
+  quotaText,
   shortDate,
   slotEndMs,
   slotStartMs,
@@ -12,6 +13,16 @@ import {
 } from "@/lib/booking-format";
 import { en } from "@/i18n/dictionaries/en";
 import { pl } from "@/i18n/dictionaries/pl";
+
+describe("the room's weekly limit", () => {
+  it("shows the used washes of the room's own limit, for this week or the one given", () => {
+    const [monday, sunday, next] = ["2026-12-14", "2026-12-20", "2026-12-21"];
+    expect(quotaText(pl.bookings, { used: 4, limit: 6 }, monday, sunday)).toBe("Wykorzystane 4 z 6 prań w tym tygodniu");
+    expect(quotaText(pl.bookings, { used: 0, limit: 3 }, next, sunday)).toBe("Wykorzystane 0 z 3 prań w tygodniu od 21.12");
+    expect(quotaText(en.bookings, { used: 4, limit: 6 }, monday, monday)).toBe("4 of 6 washes used this week");
+    expect(quotaText(en.bookings, { used: 3, limit: 3 }, next, monday)).toBe("3 of 3 washes used in the week of 21.12");
+  });
+});
 
 describe("booking dates", () => {
   it("name the day like the rest of the app", () => {
