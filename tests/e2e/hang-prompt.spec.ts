@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { freshRoom, psql, residentIn } from "./helpers";
 
-// "Pranie już wywieszone?" on the home page after the room's slot ended (for
+// "Pranie już wywieszone?" in the step "Powieś pranie na suszarce" after the room's slot ended (for
 // someone who swiped the notification away). Settings are put back after each test.
 
 /** The room entered in the sheet for the hour that ended an hour ago, on machine 9. */
@@ -33,22 +33,22 @@ test("after the room's slot the home page asks whether the laundry is hung, and 
     try {
       const { page } = await residentIn(browser, room);
       const prompt = page.getByTestId("hang-prompt");
-      await expect(prompt.getByRole("heading", { name: "Pranie już wywieszone?" })).toBeVisible();
-      await expect(prompt).toContainText(`Pralka 9, termin skończył się o ${end}.`);
-      // One "Wywieszam pranie" on the page: the bar's.
-      await expect(page.getByRole("link", { name: "Wywieszam pranie" })).toHaveCount(0);
-      await prompt.getByRole("button", { name: "Wywieszam pranie" }).click();
+      await expect(prompt).toContainText(`Pranie już wywieszone? Pralka 9, termin skończył się o ${end}.`);
+      // One way to hang it on the page: the step's button, no link.
+      const step = page.getByTestId("step-hang");
+      await expect(step.getByRole("link")).toHaveCount(0);
+      await step.getByRole("button", { name: "Wywieszam pranie" }).click();
       await expect(page).toHaveURL(/\/\?wywieszone=1$/);
       await expect(page.getByTestId("active-session")).toHaveCount(1);
       await expect(prompt).toHaveCount(0);
-      await expect(page.getByRole("link", { name: "Wywieszam pranie" })).toHaveCount(1);
+      await expect(step.getByRole("link")).toHaveCount(1);
     } finally {
       psql(`delete from schedule_slots where machine = 9 and room_code = '${room}'`);
     }
   });
 });
 
-test("the bar in English, and none with bookings off", async ({ browser }) => {
+test("the question in English, and none with bookings off", async ({ browser }) => {
   const room = await freshRoom();
   await withSettings(async () => {
     const end = slotEndedAnHourAgo(room);
@@ -57,13 +57,12 @@ test("the bar in English, and none with bookings off", async ({ browser }) => {
       await page.context().addCookies([{ name: "lang", value: "en", url: "http://localhost:3000" }]);
       await page.goto("/");
       const prompt = page.getByTestId("hang-prompt");
-      await expect(prompt.getByRole("heading", { name: "Is your laundry hung up?" })).toBeVisible();
-      await expect(prompt).toContainText(`Machine 9, your slot ended at ${end}.`);
-      await expect(prompt.getByRole("button", { name: "Hang up laundry" })).toBeVisible();
+      await expect(prompt).toContainText(`Is your laundry hung up? Machine 9, your slot ended at ${end}.`);
+      await expect(page.getByRole("button", { name: "Hang up laundry" })).toBeVisible();
 
       psql("update settings set bookings_mode = 'off'");
       await page.reload();
-      await expect(page.getByRole("link", { name: "Hang up laundry" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Hang your laundry on the rack" })).toBeVisible();
       await expect(prompt).toHaveCount(0);
     } finally {
       psql(`delete from schedule_slots where machine = 9 and room_code = '${room}'`);

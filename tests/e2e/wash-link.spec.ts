@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { formError, freshRoom, login, psql, residentIn } from "./helpers";
 
-// The card "Nastawiam pranie": the drawing with device numbers, how to pay and a
+// The card "Zapłać i uruchom pralkę": the drawing with device numbers, how to pay and a
 // plain link to the dormitory washing machine site (booking: bookings-ui.spec.ts). Each test puts the settings back.
 
 const TEST_ADMIN = "s000001@student.pg.edu.pl";
@@ -60,7 +60,7 @@ test("without a slot the card is folded; inside the drawing, the steps and the l
       await expect(page.getByTestId("wash-link")).toBeHidden();
       await expect(page.getByTestId("wash-device")).toHaveCount(0);
       const card = await openCard(page);
-      await expect(card.locator("summary")).toHaveText("Nastawiam pranie");
+      await expect(card.locator("summary")).toContainText("Zapłać i uruchom pralkę");
       await expect(card.getByRole("figure", { name: "Schemat pralni: okno po lewej, drzwi po prawej" })).toBeVisible();
 
       // The numbers from the settings; a machine without one has none, and nothing is marked.
@@ -91,10 +91,6 @@ test("without a slot the card is folded; inside the drawing, the steps and the l
       await expect(help).toHaveAttribute("href", "https://pralki.ds.pg.edu.pl/pl/help");
       await expect(help).toHaveAccessibleName("Pełna instrukcja (otwiera się w nowej karcie)");
     }
-    // At home "Wywieszam pranie" comes right after the card and stays the main button.
-    await page.goto("/");
-    await expect(page.getByRole("link", { name: "Wywieszam pranie" })).toHaveClass(/btn-primary/);
-    expect(await page.getByTestId("wash-card").evaluate((el) => el.nextElementSibling?.textContent)).toBe("Wywieszam pranie");
   });
 });
 
@@ -113,7 +109,7 @@ test("the numbers fit under the machines at 320 and 375 px", async ({ browser })
   }
 });
 
-test("during the room's slot the button leads to that machine and Wywieszam pranie is outlined", async ({ browser }) => {
+test("during the room's slot the button leads to that machine", async ({ browser }) => {
   const room = await freshRoom();
   await keepingSettings(async () => {
     // No sheet while this test runs, so the sync cannot remove the test slot.
@@ -127,7 +123,6 @@ test("during the room's slot the button leads to that machine and Wywieszam pran
       await expect(wash).toHaveAttribute("href", MACHINE_2);
       // The device number to type on the site, from the defaults (3351-3354).
       await expect(page.getByTestId("wash-device")).toHaveText("Pralka 2, kod urządzenia: 3352");
-      await expect(page.getByRole("link", { name: "Wywieszam pranie" })).toHaveClass(/btn-secondary/);
       await expect(page.getByTestId("next-booking")).toContainText("pralka 2");
     } finally {
       psql(`delete from schedule_slots where machine = 2 and room_code = '${room}'`);
@@ -166,7 +161,7 @@ test("an empty site link hides the card; the admin accepts https links only", as
   await keepingSettings(async () => {
     await login(page, TEST_ADMIN);
     await page.goto("/admin/ustawienia");
-    const site = page.getByLabel("Strona pralek (karta „Nastawiam pranie”)");
+    const site = page.getByLabel("Strona pralek (karta „Zapłać i uruchom pralkę”)");
     await expect(site).toHaveValue(SITE);
     await expect(page.getByLabel("Instrukcja (EN)")).toHaveValue("https://pralki.ds.pg.edu.pl/en/help");
 
@@ -195,7 +190,7 @@ test("an empty site link hides the card; the admin accepts https links only", as
     expect(psql("select wash_device_code_3 || ' ' || coalesce(wash_device_code_4, '-') from settings")).toBe("4444 -");
 
     const { page: resident } = await residentIn(browser, await freshRoom());
-    await expect(resident.getByRole("link", { name: "Wywieszam pranie" })).toHaveClass(/btn-primary/);
+    await expect(resident.getByTestId("step-hang")).toBeVisible();
     await expect(resident.getByTestId("wash-card")).toHaveCount(0);
   });
 });
@@ -249,7 +244,7 @@ test("the card in English", async ({ browser }) => {
   await page.context().addCookies([{ name: "lang", value: "en", url: "http://localhost:3000" }]);
   await page.goto("/");
   const card = await openCard(page);
-  await expect(card.locator("summary")).toHaveText("Start a wash");
+  await expect(card.locator("summary")).toContainText("Pay and start the machine");
   expect((await underMachines(page))[0]).toBe("Machine 1 device number 3351");
   await expect(card).toContainText("enter your email address and choose “Login using email”");
   await expect(card.getByTestId("wash-link")).toHaveAccessibleName(

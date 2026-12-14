@@ -102,7 +102,7 @@ async function Bookings() {
     .filter((x) => !bookingOver(x, now))
     .sort(byStart);
   const washLinks = washLinksFrom(settings, locale);
-  // The room's slots that hold: "Nastawiam pranie" opens for them and marks the machine.
+  // The room's slots that hold: "Zapłać i uruchom pralkę" opens for them and marks the machine.
   const washTerms = visible
     .filter((x) => enabled && (x.fromSheet || x.status === "active"))
     .map((x) => ({ start: slotStartMs(x), end: slotEndMs(x), machine: x.machine }));

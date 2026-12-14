@@ -48,7 +48,7 @@ test("resident screens", async ({ page }) => {
   await joinRoom(page, room, token);
   await shot(page, "05-start-bez-prania");
 
-  await page.getByRole("link", { name: "Wywieszam pranie" }).click();
+  await page.getByTestId("step-hang").getByRole("link").click();
   await page.waitForURL(/\/wywieszam$/);
   await shot(page, "06-wywieszam");
   await page.getByRole("button", { name: "Wywieszam pranie" }).click();
@@ -90,7 +90,7 @@ test("resident screens in English", async ({ page, context }) => {
   await page.waitForURL((url) => url.pathname === "/");
   await shot(page, "en/05-home-empty");
 
-  await page.getByRole("link", { name: "Hang up laundry" }).click();
+  await page.getByTestId("step-hang").getByRole("link").click();
   await page.waitForURL(/\/wywieszam$/);
   await shot(page, "en/06-hang");
   await page.getByRole("button", { name: "Hang up laundry" }).click();

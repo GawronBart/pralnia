@@ -29,7 +29,7 @@ test("residents use the app in English, database messages included", async ({ pa
   expect(psql(`select locale from profiles where id = '${userId}'`)).toBe("en");
   await expect(page.getByText("Nothing is hanging.")).toBeVisible();
 
-  await page.getByRole("link", { name: "Hang up laundry" }).click();
+  await page.getByTestId("step-hang").getByRole("link").click();
   await expect(page.getByRole("button", { name: "Add a photo" })).toHaveCount(0);
   await page.getByRole("button", { name: "Hang up laundry" }).click();
   await page.waitForURL((url) => url.pathname === "/");

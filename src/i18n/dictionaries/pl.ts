@@ -75,18 +75,26 @@ export const pl = {
     since: (time: string) => `od ${time}`,
     sinceSlotEnd: (time: string) => `od ${time} (koniec terminu)`,
     collectedAt: (time: string) => `Pranie zabrane ${time}`,
-    hang: "Wywieszam pranie",
-    hangPromptTitle: "Pranie już wywieszone?",
     hangPromptEnded: "{machines}, termin skończył się o {end}.",
     adminPanel: "Panel admina",
-    book: "Zapisz się na pranie",
     nextBooking: "Najbliższy zapis: {when}",
     // The evening reminder to collect the laundry (Warsaw time).
     reminderAt: "Przypomnienie: {when}",
     today: "dziś",
   },
+  // Home page: the steps of a wash, in order. Strings only (a Client Component); the second title is wash.title.
+  steps: {
+    book: "Zapisz się na pralkę",
+    bookLead: "Wybierz dzień, godzinę i pralkę.",
+    bookButton: "Wybierz termin",
+    payLead: "Gdy przyjdzie Twój termin, zapłać na stronie pralek i wpisz kod pralki.",
+    hang: "Powieś pranie na suszarce",
+    hangLead: "Po praniu kliknij, żeby inni wiedzieli, że suszarka jest zajęta.",
+    hangPrompt: "Pranie już wywieszone?",
+    collect: "Zabierz pranie",
+    collectLead: "Kliknij, gdy zabierzesz pranie z suszarki.",
+  },
   hang: {
-    title: "Wywieszam pranie",
     room: (code: string) => `Pokój ${code}`,
   },
   dryingForms: {
@@ -136,7 +144,7 @@ export const pl = {
     loadError: "Nie udało się wczytać suszarki.",
   },
   wash: {
-    title: "Nastawiam pranie",
+    title: "Zapłać i uruchom pralkę",
     // In the heading during the room's slot: to type on the washing machine site.
     device: "Pralka {machine}, kod urządzenia: {code}",
     // Under the drawing (the first two for screen readers only).

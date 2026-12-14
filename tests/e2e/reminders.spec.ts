@@ -320,7 +320,7 @@ test("the profile explains the notification state", async ({ browser }) => {
 
 test("the laundry on the rack shows when the next reminder comes", async ({ browser }) => {
   const { page } = await residentIn(browser, await freshRoom());
-  await page.getByRole("link", { name: "Wywieszam pranie" }).click();
+  await page.getByTestId("step-hang").getByRole("link").click();
   await page.getByRole("button", { name: "Wywieszam pranie" }).click();
   await expect(page.getByTestId("active-session")).toHaveCount(1);
   // Hung today: the first one tomorrow at the set time (beforeAll).

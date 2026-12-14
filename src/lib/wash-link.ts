@@ -1,4 +1,4 @@
-// "Nastawiam pranie": which link the button opens and whether it is the main
+// "Zapłać i uruchom pralkę": which link the button opens and whether it is the main
 // button. A plain link to the dormitory washing machine site; nothing is stored.
 
 /** A slot of the room (a booking in the app or an entry in the sheet), as timestamps. */
@@ -21,13 +21,9 @@ export type WashTarget = { primary: boolean; url: string | null; machine: number
 /** The button turns into the main one this long before the room's slot starts. */
 export const WASH_LEAD_MS = 15 * 60_000;
 
-/** The room's slot that is on or starts within 15 minutes, if any (the earliest one). */
-export function activeTerm(terms: WashTerm[], now: number): WashTerm | null {
-  return (
-    terms
-      .filter((t) => t.start - WASH_LEAD_MS <= now && now < t.end)
-      .sort((a, b) => a.start - b.start)[0] ?? null
-  );
+/** The room's slots that are on or start within 15 minutes, the earliest first. */
+export function activeTerms(terms: WashTerm[], now: number): WashTerm[] {
+  return terms.filter((t) => t.start - WASH_LEAD_MS <= now && now < t.end).sort((a, b) => a.start - b.start);
 }
 
 /** Machines of the room's nearest slot (on now or coming), with others at the same time. */
@@ -43,17 +39,16 @@ export function nearestMachines(terms: WashTerm[], now: number): number[] {
  * logged out, it leads past the choice to log in by email (no PG account).
  */
 export function washTarget(terms: WashTerm[], links: WashLinks, now: number): WashTarget {
-  const term = activeTerm(terms, now);
+  const term = activeTerms(terms, now)[0];
   if (!term) return { primary: false, url: links.url, machine: null, code: null };
   const code = links.machineCodes[term.machine - 1] ?? null;
   const url = links.machineUrls[term.machine - 1] ?? links.url;
   return { primary: true, url, machine: term.machine, code };
 }
 
-/** The next moment the button changes (a window opens or closes), or null. */
-export function nextWashChange(terms: WashTerm[], now: number): number | null {
-  const moments = terms.flatMap((t) => [t.start - WASH_LEAD_MS, t.end]).filter((at) => at > now);
-  return moments.length ? Math.min(...moments) : null;
+/** The moments at which the button changes (a window opens or closes). */
+export function washMoments(terms: WashTerm[]): number[] {
+  return terms.flatMap((t) => [t.start - WASH_LEAD_MS, t.end]);
 }
 
 /** The settings columns the button needs (select them all). */

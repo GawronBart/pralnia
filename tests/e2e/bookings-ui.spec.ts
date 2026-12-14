@@ -24,7 +24,7 @@ test("a resident books from the plan and the hour table, sees it on the home pag
   const room = await freshRoom();
   const { page } = await residentIn(browser, room);
   await page.goto("/");
-  await page.getByRole("link", { name: "Zapisz się na pranie" }).click();
+  await page.getByTestId("step-book").getByRole("link").click();
   await page.waitForURL(/\/zapisy$/);
   await expect(page.getByRole("heading", { name: "Zapisy na pranie" })).toBeVisible();
   await expect(page.getByRole("figure", { name: "Schemat pralni: okno po lewej, drzwi po prawej" })).toBeVisible();
@@ -108,7 +108,7 @@ test("a resident books from the plan and the hour table, sees it on the home pag
 
   await page.goto("/");
   await expect(page.getByTestId("next-booking")).toContainText("Najbliższy zapis: pralka 3,");
-  // The booking is weeks ahead: "Nastawiam pranie" is there, folded, and the booking has the calendar.
+  // The booking is weeks ahead: the payment step is there, folded, and the booking has the calendar.
   await expect(page.getByTestId("wash-card")).toHaveJSProperty("open", false);
   await expect(page.getByTestId("slot-reminders").getByRole("link", { name: "Dodaj do kalendarza" })).toBeVisible();
 
@@ -156,7 +156,7 @@ test("after booking, and with a booking ahead, the app asks to turn on notificat
     "Włącz powiadomienia, żeby dostać przypomnienie przed praniem, pytanie „Pranie już wywieszone?” i przypomnienia o zabraniu prania.",
   );
   await expect(card.getByRole("button", { name: "Włącz powiadomienia" })).toBeVisible();
-  // "Nastawiam pranie" marks the booked machine; days ahead it stays folded, without the number in the heading.
+  // The payment card marks the booked machine; days ahead it stays folded, without the number in the heading.
   const wash = page.getByTestId("wash-card");
   await expect(wash.getByTestId("wash-machine-2")).toHaveAttribute("data-mine", "true");
   await expect(wash).toHaveJSProperty("open", false);

@@ -93,7 +93,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
         />
         <Field
           name="wash_url"
-          label="Strona pralek (karta „Nastawiam pranie”)"
+          label="Strona pralek (karta „Zapłać i uruchom pralkę”)"
           hint="Strona pralek akademika, otwierana w nowej karcie. Puste = bez karty."
           defaultValue={initial.washUrl ?? ""}
           type="url"
@@ -120,7 +120,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
           <p className="muted text-xs">
             Link zastępuje stronę pralek, gdy termin pokoju na tej pralce trwa albo zaczyna się w ciągu 15 min
             (zwykle pusty: bez konta PG trzeba wejść przez stronę pralek). Kod urządzenia: same cyfry, pokazywane
-            pod pralkami na rysunku w karcie „Nastawiam pranie”.
+            pod pralkami na rysunku w karcie „Zapłać i uruchom pralkę”.
           </p>
           <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-3">
             <Field

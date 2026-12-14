@@ -161,7 +161,7 @@ test("laundry from a segment room is linked to the segment slot", async ({ brows
           values ('${n}', '${n}', 'segment', array['${a1}', '${a2}'], 1) on conflict do nothing`);
 
     const { page: resident } = await residentIn(browser, a1);
-    await resident.getByRole("link", { name: "Wywieszam pranie" }).click();
+    await resident.getByTestId("step-hang").getByRole("link").click();
     await resident.getByRole("button", { name: "Wywieszam pranie" }).click();
     await expect(resident).toHaveURL(/\/\?wywieszone=1$/);
     await expect(resident.getByTestId("active-session")).toHaveCount(1);

@@ -45,7 +45,16 @@ export function HangLaundryForm({ t }: { t: FormTexts }) {
   );
 }
 
-export function CollectLaundryForm({ sessionId, t }: { sessionId: string; t: FormTexts }) {
+export function CollectLaundryForm({
+  sessionId,
+  primary,
+  t,
+}: {
+  sessionId: string;
+  /** Collecting is what the room should do now: the filled button. */
+  primary: boolean;
+  t: FormTexts;
+}) {
   const [state, dispatch, pending] = useActionState(collectLaundryAction, {});
   // A closed entry disappears from the rack: ask first (an accidental tap is easy).
   const dialog = useRef<HTMLDialogElement>(null);
@@ -58,9 +67,14 @@ export function CollectLaundryForm({ sessionId, t }: { sessionId: string; t: For
   }
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-3">
       <Feedback state={state} />
-      <button ref={opener} className="btn-primary w-full" disabled={pending} onClick={() => dialog.current?.showModal()}>
+      <button
+        ref={opener}
+        className={`${primary ? "btn-primary" : "btn-secondary"} w-full`}
+        disabled={pending}
+        onClick={() => dialog.current?.showModal()}
+      >
         {pending ? t.saving : t.collect}
       </button>
       {/* A modal in the middle of the screen over a dimmed, blurred page; Esc closes it (the

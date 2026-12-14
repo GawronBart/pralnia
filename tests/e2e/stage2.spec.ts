@@ -9,7 +9,7 @@ test("hang, collect, report and reopen laundry; report photos stay private", asy
 
   // A resident hangs laundry: one tap, no photo.
   const { page: owner } = await residentIn(browser, room);
-  await owner.getByRole("link", { name: "Wywieszam pranie" }).click();
+  await owner.getByTestId("step-hang").getByRole("link").click();
   await expect(owner.getByTestId("photo-input")).toHaveCount(0);
   await owner.getByRole("button", { name: "Wywieszam pranie" }).click();
 
@@ -97,7 +97,7 @@ test("photos older than the retention period are purged", async () => {
 test("closing an entry asks first and can be undone for 15 minutes", async ({ browser }) => {
   const room = await freshRoom();
   const { page } = await residentIn(browser, room);
-  await page.getByRole("link", { name: "Wywieszam pranie" }).click();
+  await page.getByTestId("step-hang").getByRole("link").click();
   await page.getByRole("button", { name: "Wywieszam pranie" }).click();
   await expect(page).toHaveURL(/\/\?wywieszone=1$/);
   const session = page.getByTestId("active-session");
@@ -171,7 +171,7 @@ test("laundry is hung and collected without photos, and counts from the end of t
   psql(`update profiles set room_joined_at = now() - interval '1 day' where room_code = '${room}'`);
   try {
     // One tap: no photo needed.
-    await page.getByRole("link", { name: "Wywieszam pranie" }).click();
+    await page.getByTestId("step-hang").getByRole("link").click();
     await page.getByRole("button", { name: "Wywieszam pranie" }).click();
     await expect(page).toHaveURL(/\/\?wywieszone=1$/);
     const session = page.getByTestId("active-session");

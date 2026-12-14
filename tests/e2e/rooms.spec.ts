@@ -22,7 +22,7 @@ test("a phone can change its room once per 24 h after the first change", async (
 test("a phone that joins a room later sees the room's laundry too", async ({ browser }) => {
   const room = await freshRoom();
   const { page: owner } = await residentIn(browser, room);
-  await owner.getByRole("link", { name: "Wywieszam pranie" }).click();
+  await owner.getByTestId("step-hang").getByRole("link").click();
   await owner.getByRole("button", { name: "Wywieszam pranie" }).click();
   await expect(owner.getByTestId("active-session")).toHaveCount(1);
 

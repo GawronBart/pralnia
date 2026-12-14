@@ -1,5 +1,5 @@
 // The drawing of the laundry room, part of Client Components (the booking picker,
-// "Nastawiam pranie"), not an entry of its own.
+// "Zapłać i uruchom pralkę"), not an entry of its own.
 import type { Dictionary } from "@/i18n/dictionaries/pl";
 import { fill } from "@/i18n/fill";
 import type { Filter } from "@/lib/booking-availability";

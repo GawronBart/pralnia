@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  activeTerm,
+  activeTerms,
   nearestMachines,
-  nextWashChange,
   washLinksFrom,
+  washMoments,
   washTarget,
   WASH_LEAD_MS,
   type WashLinks,
@@ -67,12 +67,12 @@ describe("washTarget", () => {
   });
 });
 
-describe("activeTerm", () => {
-  it("picks the earliest slot that is on or about to start", () => {
+describe("activeTerms", () => {
+  it("are the slots on or about to start, the earliest first", () => {
     const running = slot(at - 30 * MIN, 1, 1);
     const soon = slot(at + 10 * MIN, 1, 3);
-    expect(activeTerm([soon, running], at)).toBe(running);
-    expect(activeTerm([soon, slot(at + 3 * 60 * MIN, 1, 2)], at)).toBe(soon);
+    expect(activeTerms([soon, running], at)).toEqual([running, soon]);
+    expect(activeTerms([soon, slot(at + 3 * 60 * MIN, 1, 2)], at)).toEqual([soon]);
   });
 });
 
@@ -93,13 +93,11 @@ describe("nearestMachines", () => {
   });
 });
 
-describe("nextWashChange", () => {
-  it("is the next window start or end", () => {
+describe("washMoments", () => {
+  it("are each window's start and end", () => {
     const term = slot(at + 60 * MIN, 1, 3);
-    expect(nextWashChange([term], at)).toBe(term.start - WASH_LEAD_MS);
-    expect(nextWashChange([term], term.start)).toBe(term.end);
-    expect(nextWashChange([term], term.end)).toBeNull();
-    expect(nextWashChange([], at)).toBeNull();
+    expect(washMoments([term])).toEqual([term.start - WASH_LEAD_MS, term.end]);
+    expect(washMoments([])).toEqual([]);
   });
 });
 

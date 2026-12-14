@@ -8,7 +8,7 @@ import { HangLaundryForm } from "@/components/drying-forms";
 import { Loading } from "@/components/loading";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getDictionary()).hang.title };
+  return { title: (await getDictionary()).steps.hang };
 }
 
 export default function HangPage() {
@@ -24,7 +24,7 @@ async function Hang() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">{t.hang.title}</h1>
+        <h1 className="page-title">{t.steps.hang}</h1>
         <p className="muted mt-1 text-sm">{t.hang.room(profile.roomCode)}</p>
       </div>
       <HangLaundryForm t={t.dryingForms} />

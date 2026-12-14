@@ -7,14 +7,12 @@ import { formatShortDateTime } from "@/lib/format";
 import { reminderWhen, bookingOver, bookingWhen, byStart, slotEndMs, slotStartMs, warsawNow } from "@/lib/booking-format";
 import { fill } from "@/i18n/fill";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { CollectLaundryForm, UndoCollectForm } from "@/components/drying-forms";
-import { Elapsed } from "@/components/elapsed";
+import { UndoCollectForm } from "@/components/drying-forms";
 import { HideWhenOver } from "@/components/hide-when-over";
+import { HomeSteps } from "@/components/home-steps";
 import { ArrowRight } from "@/components/icons";
 import { Loading } from "@/components/loading";
 import { NotificationsCard } from "@/components/notifications-card";
-import { HangPrompt } from "@/components/hang-prompt";
-import { WashAndHang } from "@/components/wash-card";
 import { washLinksFrom } from "@/lib/wash-link";
 import { SlotReminders } from "@/components/slot-reminders";
 import { toReminderBlock } from "@/lib/slot-reminders";
@@ -101,14 +99,12 @@ async function Home({ searchParams }: { searchParams: PageProps<"/">["searchPara
         nextBooking.first_hour < b.end_hour,
     );
   const nextBlock = nextBlockRow ? toReminderBlock(nextBlockRow, t.slotReminders, locale) : null;
-  // "Nastawiam pranie" leads while one of these is on or about to start (only with bookings shown).
+  // Paying is the current step while one of these is on or about to start (only with bookings shown).
   const washTerms = bookings
     ? upcoming.map((b) => ({ start: slotStartMs(b), end: slotEndMs(b), machine: b.machine }))
     : [];
   const washLinks = washLinksFrom(settings, locale);
 
-  // One filled button per screen: "Pranie zabrane" while laundry hangs, otherwise "Wywieszam pranie".
-  const hanging = (sessions?.length ?? 0) > 0;
   // When each hanging laundry's next evening reminder comes.
   const { data: reminders } = sessions?.length
     ? await supabase.rpc("collect_reminders", { session_ids: sessions.map((s) => s.id) })
@@ -138,8 +134,6 @@ async function Home({ searchParams }: { searchParams: PageProps<"/">["searchPara
         </Link>
       </section>
 
-      <HangPrompt blocks={hangBlocks} now={serverNow} title={t.home.hangPromptTitle} t={t.dryingForms} />
-
       <NotificationsCard
         t={t.notifications}
         compact
@@ -153,79 +147,26 @@ async function Home({ searchParams }: { searchParams: PageProps<"/">["searchPara
         }
       />
 
-      <section className="space-y-4">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-tight">{t.home.heading}</h2>
-          <Link href="/suszarka" className="link inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm">
-            {t.home.wholeRack}
-            <ArrowRight />
-          </Link>
-        </div>
-
-        {error && <p className="error">{t.home.loadError}</p>}
-        {sessions?.length === 0 && (
-          <p className="muted rounded-[14px] border border-dashed border-border-strong px-4 py-5 text-sm">
-            {t.home.empty}
-          </p>
-        )}
-
-        {sessions?.map((s) => (
-          <article
-            key={s.id}
-            className="overflow-hidden rounded-[14px] border border-border bg-surface"
-            data-testid="active-session"
-            data-session-id={s.id}
-          >
-            <div className="space-y-5 p-5">
-              <div className="space-y-1.5">
-                <p className="text-[2.75rem] leading-none font-semibold tracking-tight tabular-nums">
-                  <Elapsed startedAt={s.started_at} serverNow={serverNow} />
-                </p>
-                <p className="muted text-sm tabular-nums" data-testid="hanging-since">
-                  {(s.from_slot_end ? t.home.sinceSlotEnd : t.home.since)(formatShortDateTime(s.started_at))}
-                </p>
-                {reminderAt.get(s.id) && (
-                  <p className="muted text-sm tabular-nums" data-testid="reminder-at">
-                    {fill(t.home.reminderAt, {
-                      when: reminderWhen(reminderAt.get(s.id)!, serverNow, locale, t.home.today),
-                    })}
-                  </p>
-                )}
-              </div>
-              <CollectLaundryForm sessionId={s.id} t={t.dryingForms} />
-            </div>
-          </article>
-        ))}
-
-        {recentlyCollected?.map((s) => (
-          <article
-            key={s.id}
-            className="notice flex items-center justify-between gap-3"
-            data-testid="recently-collected"
-          >
-            <span>{t.home.collectedAt(formatShortDateTime(s.collected_at!))}</span>
-            <UndoCollectForm sessionId={s.id} t={t.dryingForms} />
-          </article>
-        ))}
-
-        <WashAndHang
-          terms={washTerms}
-          links={washLinks}
-          now={serverNow}
-          hanging={hanging}
-          hangLabel={t.home.hang}
-          promptBlocks={hangBlocks}
-          t={t.wash}
-          planLabel={t.bookings.planLabel}
-        />
-      </section>
-
-      {bookings && (
-        <section className="space-y-3 border-t border-border pt-6">
-          {nextBooking && (
+      <HomeSteps
+        now={serverNow}
+        bookings={bookings}
+        terms={washTerms}
+        links={washLinks}
+        blocks={hangBlocks}
+        hanging={(sessions ?? []).map((s) => {
+          const at = reminderAt.get(s.id);
+          return {
+            id: s.id,
+            startedAt: s.started_at,
+            since: (s.from_slot_end ? t.home.sinceSlotEnd : t.home.since)(formatShortDateTime(s.started_at)),
+            reminder: at ? fill(t.home.reminderAt, { when: reminderWhen(at, serverNow, locale, t.home.today) }) : null,
+          };
+        })}
+        nextBooking={
+          nextBooking && (
             // Gone when its last hour ends, also on a page left open.
             <HideWhenOver endsAt={slotEndMs(nextBooking)}>
-              <div className="space-y-2.5">
+              <div className="space-y-2.5 pr-4 pb-4 pl-14">
                 <p className="text-[0.9375rem] font-medium" data-testid="next-booking">
                   {fill(t.home.nextBooking, {
                     when:
@@ -236,12 +177,42 @@ async function Home({ searchParams }: { searchParams: PageProps<"/">["searchPara
                 {nextBlock && <SlotReminders block={nextBlock} t={t.slotReminders} />}
               </div>
             </HideWhenOver>
-          )}
-          <Link href="/zapisy" className="btn-secondary w-full">
-            {t.home.book}
-          </Link>
-        </section>
-      )}
+          )
+        }
+        rackHeading={
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-lg font-semibold tracking-tight">{t.home.heading}</h2>
+            <Link href="/suszarka" className="link inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm">
+              {t.home.wholeRack}
+              <ArrowRight />
+            </Link>
+          </div>
+        }
+        rackNotes={
+          <>
+            {error && <p className="error">{t.home.loadError}</p>}
+            {sessions?.length === 0 && (
+              <p className="muted rounded-[14px] border border-dashed border-border-strong px-4 py-5 text-sm">
+                {t.home.empty}
+              </p>
+            )}
+            {recentlyCollected?.map((s) => (
+              <article
+                key={s.id}
+                className="notice flex items-center justify-between gap-3"
+                data-testid="recently-collected"
+              >
+                <span>{t.home.collectedAt(formatShortDateTime(s.collected_at!))}</span>
+                <UndoCollectForm sessionId={s.id} t={t.dryingForms} />
+              </article>
+            ))}
+          </>
+        }
+        t={t.steps}
+        washT={t.wash}
+        formsT={t.dryingForms}
+        planLabel={t.bookings.planLabel}
+      />
 
       {profile.role === "admin" && (
         <p>

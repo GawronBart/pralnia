@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import type { Dictionary } from "@/i18n/dictionaries/pl";
 import { fill } from "@/i18n/fill";
-import { nearestMachines, washTarget, type WashLinks, type WashTerm } from "@/lib/wash-link";
-import { useActiveBlock, type PromptBlock } from "./hang-prompt";
+import { nearestMachines, washMoments, washTarget, type WashLinks, type WashTerm } from "@/lib/wash-link";
 import { ChevronDown, ExternalLink } from "./icons";
 import { LaundryCodes } from "./laundry-plan";
-import { useWashNow } from "./use-wash-now";
+import { StepHead, stepFrame } from "./step";
+import { useNowAt } from "./use-now-at";
 
 type CardProps = {
   terms: WashTerm[];
@@ -16,30 +15,33 @@ type CardProps = {
   t: Dictionary["wash"];
   /** What the drawing shows, for screen readers. */
   planLabel: string;
+  /** On the home page: its number among the steps, and whether it is the one needed now. */
+  step?: { no: number; current: boolean; lead: string };
 };
 
 /**
- * "Nastawiam pranie": the laundry room with the machines' device numbers, how to
+ * "Zapłać i uruchom pralkę": the laundry room with the machines' device numbers, how to
  * pay, and the link to the dormitory washing machine site (in a new tab). Folded;
  * open from 15 minutes before the room's slot until its end, when the machine and
  * its number show in the heading too.
  */
-export function WashCard({ terms, links, now: initialNow, t, planLabel }: CardProps) {
-  const now = useWashNow(terms, initialNow);
+export function WashCard({ terms, links, now: initialNow, t, planLabel, step }: CardProps) {
+  const now = useNowAt(washMoments(terms), initialNow);
   const { url, primary, machine, code } = washTarget(terms, links, now);
   if (!url) return null;
+  const highlighted = step ? step.current : primary;
 
   return (
-    <details className="group rounded-[14px] border border-border-strong bg-surface" open={primary} data-testid="wash-card">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-        <span>
-          <span className="panel-title block">{t.title}</span>
+    <details className={`group ${stepFrame(highlighted)}`} open={highlighted} data-testid="wash-card">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
+        <div className="min-w-0 space-y-1">
+          {step ? <StepHead {...step} title={t.title} /> : <h2 className="panel-title">{t.title}</h2>}
           {machine !== null && code && (
-            <span className="block text-sm font-medium tabular-nums" data-testid="wash-device">
+            <p className={`text-sm font-medium tabular-nums ${step ? "pl-10" : ""}`} data-testid="wash-device">
               {fill(t.device, { machine: String(machine), code })}
-            </span>
+            </p>
           )}
-        </span>
+        </div>
         <span className="transition group-open:rotate-180">
           <ChevronDown />
         </span>
@@ -55,9 +57,9 @@ export function WashCard({ terms, links, now: initialNow, t, planLabel }: CardPr
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${primary ? "btn-primary" : "btn-secondary"} w-full gap-2`}
+          className={`${highlighted ? "btn-primary" : "btn-secondary"} w-full gap-2`}
           data-testid="wash-link"
-          data-primary={primary}
+          data-primary={highlighted}
         >
           {t.pay}
           <ExternalLink />
@@ -80,38 +82,5 @@ export function WashCard({ terms, links, now: initialNow, t, planLabel }: CardPr
         )}
       </div>
     </details>
-  );
-}
-
-/**
- * Home: "Nastawiam pranie" above "Wywieszam pranie". While the room's slot is on
- * or about to start, the link in the card is the main button and "Wywieszam
- * pranie" is outlined; while the bar "Pranie już wywieszone?" shows, it is not
- * repeated here.
- */
-export function WashAndHang({
-  hanging,
-  hangLabel,
-  promptBlocks,
-  ...card
-}: CardProps & {
-  /** Laundry of the room hangs: "Pranie zabrane" is the main button then. */
-  hanging: boolean;
-  hangLabel: string;
-  /** Blocks of the hang prompt bar (its own button hangs the laundry). */
-  promptBlocks: PromptBlock[];
-}) {
-  const target = washTarget(card.terms, card.links, useWashNow(card.terms, card.now));
-  const prompt = useActiveBlock(promptBlocks, card.now);
-  const washFirst = target.primary && !!target.url;
-  return (
-    <>
-      <WashCard {...card} />
-      {!prompt && (
-        <Link href="/wywieszam" className={`${hanging || washFirst ? "btn-secondary" : "btn-primary"} w-full`}>
-          {hangLabel}
-        </Link>
-      )}
-    </>
   );
 }

@@ -27,7 +27,7 @@ type Props = {
   t: Dictionary["bookings"];
   /** For the prompt to turn on notifications after a booking. */
   notificationsT: Dictionary["notifications"];
-  /** "Nastawiam pranie" after a booking. */
+  /** "Zapłać i uruchom pralkę" after a booking. */
   /** The room's coming blocks (refreshed after a booking): the calendar for the new one. */
   reminderBlocks: ReminderBlock[];
   remindersT: Dictionary["slotReminders"];

@@ -205,7 +205,7 @@ function httpsLink(value: string): string | null | undefined {
   }
 }
 
-/** Links of "Nastawiam pranie" with their labels in the error message. */
+/** Links of "Zapłać i uruchom pralkę" with their labels in the error message. */
 const WASH_LINKS = [
   ["wash_url", "Strona pralek"],
   ["wash_help_url", "Instrukcja (PL)"],
