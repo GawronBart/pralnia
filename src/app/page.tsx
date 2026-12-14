@@ -46,9 +46,11 @@ async function Home({ searchParams }: { searchParams: PageProps<"/">["searchPara
     { data: recentBlocks },
     { data: upcomingBlocks },
   ] = await Promise.all([
+    // Always by room: the database shows an admin every room's rows.
     supabase
       .from("drying_sessions")
       .select("id, started_at, from_slot_end")
+      .eq("room_code", profile.roomCode)
       .is("collected_at", null)
       .order("started_at", { ascending: false }),
     supabase

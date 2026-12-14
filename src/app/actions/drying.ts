@@ -24,14 +24,25 @@ export async function hangLaundryAction(): Promise<ActionResult> {
   redirect("/?wywieszone=1");
 }
 
-/** "Pranie zabrane" (after a confirmation in the app). */
+/**
+ * "Pranie zabrane" (after a confirmation in the app). Only the own room's: the
+ * database would let an admin close any room's entry.
+ */
 export async function collectLaundryAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  const [, t] = await Promise.all([getCurrentProfile(), getDictionary()]);
+  const [profile, t] = await Promise.all([requireRoom(), getDictionary()]);
   const m = t.drying;
   const sessionId = String(formData.get("session_id") ?? "");
   if (!UUID.test(sessionId)) return { error: m.unknownEntry };
 
   const supabase = await createClient();
+  const { data: own, error: readError } = await supabase
+    .from("drying_sessions")
+    .select("id")
+    .eq("id", sessionId)
+    .eq("room_code", profile.roomCode)
+    .maybeSingle();
+  if (readError) return { error: m.collectFailed };
+  if (!own) return { error: m.unknownEntry };
   const { error } = await supabase.rpc("collect_drying", { session_id: sessionId });
   if (error) return { error: dbMessage(error, m.collectFailed, t) };
   revalidatePath("/");
