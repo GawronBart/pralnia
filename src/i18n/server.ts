@@ -13,6 +13,11 @@ export const getLocale = cache(async (): Promise<Locale> => {
   return isLocale(value) ? value : DEFAULT_LOCALE;
 });
 
+/** False on the first visit: the language has not been chosen on this device yet. */
+export async function hasChosenLocale(): Promise<boolean> {
+  return (await cookies()).has(LOCALE_COOKIE);
+}
+
 /** Texts in the current language (Server Components and Server Actions). */
 export async function getDictionary(): Promise<Dictionary> {
   return dictionaries[await getLocale()];

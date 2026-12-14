@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { DocumentLang } from "@/components/document-lang";
+import { HomeLink } from "@/components/home-link";
 import { RefreshOnReturn } from "@/components/refresh-on-return";
 import { IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
@@ -40,9 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <header className="border-b border-border">
           <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3.5">
-            <Link href="/" className="text-base font-semibold tracking-tight">
-              Pralnia DS3
-            </Link>
+            <HomeLink />
           </div>
         </header>
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-10">{children}</main>

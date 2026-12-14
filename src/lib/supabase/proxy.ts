@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE } from "@/i18n/config";
+import { inviteTokenInLink } from "@/lib/invite-link";
 
 /** Paths reachable without a session. */
 const PUBLIC_PATHS = ["/witaj", "/login", "/auth", "/jezyk", "/dolacz"];
@@ -44,6 +45,11 @@ export async function updateSession(request: NextRequest) {
   const loggedIn = Boolean(data?.claims);
   const { pathname } = request.nextUrl;
 
+  // The group link, slightly broken on its way ("/Dolacz/...", "%2F", a full stop at the end).
+  const invite = loggedIn ? null : inviteTokenInLink(pathname);
+  if (invite && pathname !== `/dolacz/${invite}`) {
+    return redirectKeepingCookies(request, response, `/dolacz/${invite}`, request.nextUrl.search);
+  }
   // A phone without the app: the way in is the link from the group (/witaj says so).
   if (!loggedIn && !isPublic(pathname)) {
     return redirectKeepingCookies(request, response, "/witaj");
@@ -52,11 +58,10 @@ export async function updateSession(request: NextRequest) {
   if (loggedIn && entry) {
     return redirectKeepingCookies(request, response, "/");
   }
-  // First visit on this device (also from the group link): choose the language first.
-  if (entry && !request.cookies.has(LOCALE_COOKIE)) {
-    return redirectKeepingCookies(request, response, "/jezyk", {
-      next: `${pathname}${request.nextUrl.search}`,
-    });
+  // First visit on this device: choose the language first (/dolacz asks by itself, keeping its address).
+  if ((pathname === "/login" || pathname === "/witaj") && !request.cookies.has(LOCALE_COOKIE)) {
+    const next = new URLSearchParams({ next: `${pathname}${request.nextUrl.search}` });
+    return redirectKeepingCookies(request, response, "/jezyk", `?${next}`);
   }
   return response;
 }
@@ -65,11 +70,11 @@ function redirectKeepingCookies(
   request: NextRequest,
   from: NextResponse,
   path: string,
-  search: Record<string, string> = {},
+  search = "",
 ) {
   const url = request.nextUrl.clone();
   url.pathname = path;
-  url.search = new URLSearchParams(search).toString();
+  url.search = search;
   const redirect = NextResponse.redirect(url);
   from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
   return redirect;

@@ -68,7 +68,7 @@ test("an invite link on a new device asks for the language first, then opens the
   const context = await browser.newContext({ ...test.info().project.use, storageState: undefined });
   const page = await context.newPage();
   await page.goto("/dolacz/AAAAAAAAAAAAAAAAAAAAAA");
-  await expect(page).toHaveURL(/\/jezyk\?next=%2Fdolacz%2FAAAAAAAAAAAAAAAAAAAAAA$/);
+  await expect(page.getByRole("heading", { name: "Choose your language" })).toBeVisible();
   await page.getByRole("button", { name: "English" }).click();
   await expect(page).toHaveURL(/\/dolacz\/AAAAAAAAAAAAAAAAAAAAAA$/);
   await expect(page.getByTestId("invite-invalid")).toHaveText(

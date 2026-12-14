@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { LanguageButtons, LanguageHeading } from "@/components/language-choice";
 import { LanguageSwitch } from "@/components/language-switch";
 import { createClient } from "@/lib/supabase/server";
 import { selectAll } from "@/lib/select-all";
-import { getDictionary, getLocale } from "@/i18n/server";
+import { getDictionary, getLocale, hasChosenLocale } from "@/i18n/server";
 import { compareRoomCodes } from "@shared/rooms";
 import { JoinRoomForm } from "./join-room-form";
 
@@ -11,16 +12,33 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getDictionary()).join.title, robots: { index: false } };
 }
 
-export default function JoinPage({ params }: { params: Promise<{ token: string }> }) {
+export default function JoinPage(props: PageProps<"/dolacz/[token]">) {
   return (
     <Suspense fallback={<div className="min-h-64" />}>
-      <Join params={params} />
+      <Join {...props} />
     </Suspense>
   );
 }
 
-async function Join({ params }: { params: Promise<{ token: string }> }) {
+async function Join({ params, searchParams }: PageProps<"/dolacz/[token]">) {
   const { token } = await params;
+  // This very address, with what Facebook adds to it.
+  const query = new URLSearchParams(
+    Object.entries(await searchParams).flatMap(([key, value]) => [value ?? []].flat().map((v) => [key, v])),
+  ).toString();
+  const here = `/dolacz/${encodeURIComponent(token)}${query && `?${query}`}`;
+
+  // The first visit asks for the language right here, not on /jezyk: the address
+  // stays the group link, so reloading, copying or opening it elsewhere works.
+  if (!(await hasChosenLocale())) {
+    return (
+      <div className="space-y-6">
+        <LanguageHeading />
+        <LanguageButtons next={here} />
+      </div>
+    );
+  }
+
   const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
   const supabase = await createClient();
   // The rooms come only with a working link; the same nothing for a wrong,
@@ -36,7 +54,7 @@ async function Join({ params }: { params: Promise<{ token: string }> }) {
         <h1 className="page-title">{rooms.length ? t.join.heading : t.join.title}</h1>
         <LanguageSwitch
           current={locale}
-          next={`/dolacz/${encodeURIComponent(token)}`}
+          next={here}
           label={t.languageSwitch.label}
         />
       </div>

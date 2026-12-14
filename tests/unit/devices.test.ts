@@ -12,6 +12,30 @@ describe("the group link pasted on /witaj", () => {
     expect(inviteTokenFrom("AbCdEfGhIjKlMnOpQrStUv")).toBe("AbCdEfGhIjKlMnOpQrStUv");
   });
 
+  it("gives the token however the link was copied", () => {
+    const token = "04Os04CB7GQsU9Jf_gAnfQ";
+    const link = `https://pralnia-ds3.vercel.app/dolacz/${token}`;
+    const encoded = encodeURIComponent(`${link}?fbclid=XYZ`);
+    for (const pasted of [
+      `${link}?fbclid=XYZ`,
+      `${link}/`,
+      `${link}/?fbclid=XYZ&utm_source=a%2Fb`,
+      `\u200b ${link}\u00a0`,
+      `Zapisy: ${link}.`,
+      `Link do pralni (${link}) 100% działa\nzapraszam`,
+      `pralnia-ds3.vercel.app/dolacz/${token}`,
+      `${link.slice(0, -8)}\u200b${link.slice(-8)}`,
+      `https://pralnia-ds3.vercel.app/dolacz/\n${token}`,
+      link.replace("dolacz", "Dolacz"),
+      `https://l.facebook.com/l.php?u=${encoded}&h=AT0`,
+      `https://l.facebook.com/l.php?u=${encodeURIComponent(encoded)}`,
+      `https://pralnia-ds3.vercel.app/jezyk?next=%2Fdolacz%2F${token}%3Ffbclid%3DXYZ`,
+      `\u2066${token}\u2069 `,
+    ]) {
+      expect(inviteTokenFrom(pasted), pasted).toBe(token);
+    }
+  });
+
   it("gives nothing for text that is not a link", () => {
     expect(inviteTokenFrom("")).toBeNull();
     expect(inviteTokenFrom("pralnia")).toBeNull();
