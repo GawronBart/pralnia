@@ -138,17 +138,28 @@ export const pl = {
   wash: {
     button: "Nastawiam pranie",
     buttonSr: "(strona pralek akademika, otwiera się w nowej karcie)",
-    hint: "Strona pralek akademika: logujesz się kontem PG, płacisz i dostajesz kod do pralki.",
-    // For phones that joined with the link (no PG account here).
-    hintDevice: "Strona pralek akademika: płacisz i dostajesz kod do pralki.",
-    help: "Instrukcja",
-    helpSr: "(otwiera się w nowej karcie)",
     // Under the button during the room's slot: to type on the washing machine site instead of scanning.
     device: "Pralka {machine}, kod urządzenia: {code}",
   },
-  // Alarm and calendar for a block of the room's hours (home page, after a booking).
+  // How to buy a wash on the dormitory's site (pralki.ds.pg.edu.pl); button names as on that site.
+  payGuide: {
+    title: "Jak zapłacić za pranie?",
+    open: "Wejdź na stronę pralek:",
+    logIn:
+      "Zaloguj się kontem PG. Bez konta PG wpisz swój adres e-mail i wybierz „Zaloguj się używając maila”.",
+    device: "Wpisz kod urządzenia swojej pralki (jest też przy pralce, obok kodu QR).",
+    machine: "Pralka",
+    code: "Kod urządzenia",
+    place: "Gdzie stoi",
+    places: ["przy oknie", "druga od okna", "druga od drzwi", "przy drzwiach"],
+    mine: "Twój termin",
+    pay: "Wybierz program i zapłać.",
+    scan: "Pokaż kod kreskowy z telefonu czytnikowi obok pralki (ma jej numer). Kod przyjdzie też e-mailem.",
+    help: "Pełna instrukcja",
+    newTab: "(otwiera się w nowej karcie)",
+  },
+  // Calendar for a block of the room's hours (home page, after a booking).
   slotReminders: {
-    alarm: "Ustaw budzik",
     calendar: "Dodaj do kalendarza",
     title: "Pranie, {machines}",
     details: "Pralnia DS3, {machines}, {hours}.",
@@ -162,11 +173,18 @@ export const pl = {
     turnOn: "Włącz powiadomienia",
     turningOn: "Włączam...",
     denied: "Zablokowane w przeglądarce.",
-    iosLead: "Na iPhonie:",
+    // iPhone in a browser tab: push works only in the app on the home screen, which joins as a new phone.
+    iosSafariFirst: "Najpierw otwórz tę stronę w Safari.",
+    iosLead: "Na iPhonie powiadomienia działają po dodaniu apki do ekranu początkowego:",
     iosShare: "Udostępnij",
-    iosThen: ", a potem",
+    iosThen: ", potem",
     iosAdd: "Do ekranu początkowego",
-    iosTail: "Następnie otwórz Pralnię z ikony i włącz powiadomienia.",
+    iosTail: "Otwórz apkę z nowej ikony i włącz powiadomienia.",
+    iosPaste: "Nowa ikona poprosi o link: wklej jeszcze raz link z grupy.",
+    iosBookings: "Zapisy zrobione w Safari odwołasz tylko w Safari.",
+    iosCopy: "Kopiuj link",
+    iosCopied: "Skopiowano",
+    iosOld: "Powiadomienia nie są dostępne na tym urządzeniu. Wymagają iOS 16.4 lub nowszego.",
     insecure: "Powiadomienia działają tylko przez HTTPS.",
     unsupported: "Ta przeglądarka nie obsługuje powiadomień.",
     enableError: "Nie udało się włączyć powiadomień w tej przeglądarce.",

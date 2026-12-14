@@ -2,11 +2,11 @@ import { devices, expect, test, type Page } from "@playwright/test";
 import { freshRoom, joinRoom, login, newInvite, psql } from "../../tests/e2e/helpers";
 
 // Phones joining with the group link, the admin's phones and links, a booking
-// from another phone and the next booking with the alarm, at 375 px in both
+// from another phone and the next booking with the calendar, at 375 px in both
 // themes: `npx playwright test --config scripts/gui-screenshots/playwright.config.ts phones`.
 const OUT = process.env.LOOK_OUT ?? "docs/wyglad/po";
 
-// An Android phone, so "Ustaw budzik" shows.
+// An Android phone.
 test.use({ userAgent: devices["Pixel 7"].userAgent });
 
 test.beforeEach(async ({ context }) => {
@@ -55,7 +55,7 @@ test("the admin's phones and links", async ({ page }) => {
   await shots(page, "10b-admin-zaproszenia");
 });
 
-test("the room's bookings from this and another phone, and the alarm", async ({ page, browser }) => {
+test("the room's bookings from this and another phone, and the calendar", async ({ page, browser }) => {
   const mode = psql("select bookings_mode from settings");
   psql("update settings set bookings_mode = 'on'");
   const room = await freshRoom();
@@ -74,7 +74,7 @@ test("the room's bookings from this and another phone, and the alarm", async ({ 
           ('${room}', '${day}', 18, 1, 4, 'active', '${other}', now())`);
     await page.goto("/");
     await expect(page.getByTestId("slot-reminders")).toBeVisible();
-    await shots(page, "11-start-budzik-kalendarz");
+    await shots(page, "11-start-kalendarz");
     await page.goto("/zapisy");
     await expect(page.getByTestId("room-bookings")).toContainText("z innego telefonu");
     await page.getByTestId("room-bookings").scrollIntoViewIfNeeded();

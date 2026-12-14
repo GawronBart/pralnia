@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alarmIntentUrl, alarmTime, buildIcs, googleCalendarUrl, type SlotBlock } from "@/lib/reminder-links";
+import { buildIcs, googleCalendarUrl, type SlotBlock } from "@/lib/reminder-links";
 import { slotStartMs } from "@/lib/booking-format";
 
 /** A block as the database gives it: Warsaw day and hours. */
@@ -14,24 +14,6 @@ const texts = {
   endAlarm: "Termin się skończył. Wywieś pranie i kliknij Wywieszam pranie.",
 };
 const now = Date.UTC(2026, 10, 26, 9, 30);
-
-describe("alarm", () => {
-  it("rings 10 minutes before the block, Warsaw time, in summer and in winter", () => {
-    expect(alarmTime(block("2026-07-01", 14, 16).startsAt)).toEqual({ hour: 13, minute: 50 });
-    expect(alarmTime(block("2026-11-27", 14, 16).startsAt)).toEqual({ hour: 13, minute: 50 });
-    expect(alarmTime(block("2026-11-27", 0, 1).startsAt)).toEqual({ hour: 23, minute: 50 });
-  });
-
-  it("opens the clock app with the alarm filled in, and the calendar when it cannot", () => {
-    const url = alarmIntentUrl("Pranie, pralka 3", block("2026-11-27", 14, 15).startsAt, "https://example.test/x?a=1&b=2");
-    expect(url).toBe(
-      "intent:#Intent;action=android.intent.action.SET_ALARM;" +
-        "i.android.intent.extra.alarm.HOUR=13;i.android.intent.extra.alarm.MINUTES=50;" +
-        "S.android.intent.extra.alarm.MESSAGE=Pranie%2C%20pralka%203;" +
-        "S.browser_fallback_url=https%3A%2F%2Fexample.test%2Fx%3Fa%3D1%26b%3D2;end",
-    );
-  });
-});
 
 describe("Google Calendar link", () => {
   it("fills in the event in UTC, with the Warsaw time zone", () => {

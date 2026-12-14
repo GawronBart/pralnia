@@ -78,7 +78,7 @@ async function Home({ searchParams }: { searchParams: PageProps<"/">["searchPara
     supabase.rpc("my_sheet_entries", { from_date: today }),
     // Blocks of the room's hours that just ended (or end soon) and nobody hung laundry since.
     supabase.rpc("my_recent_blocks"),
-    // The room's coming blocks, for "Ustaw budzik" and "Dodaj do kalendarza".
+    // The room's coming blocks, for "Dodaj do kalendarza".
     supabase.rpc("my_upcoming_blocks"),
   ]);
   const bookings =
@@ -215,7 +215,8 @@ async function Home({ searchParams }: { searchParams: PageProps<"/">["searchPara
           hanging={hanging}
           hangLabel={t.home.hang}
           promptBlocks={hangBlocks}
-          t={profile.device ? { ...t.wash, hint: t.wash.hintDevice } : t.wash}
+          t={t.wash}
+          payT={t.payGuide}
         />
       </section>
 

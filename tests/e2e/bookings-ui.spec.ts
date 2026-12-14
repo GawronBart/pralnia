@@ -87,12 +87,8 @@ test("a resident books from the plan and the hour table, sees it on the home pag
   await expect(bookingSheet).toBeHidden();
   await expect(page.getByRole("status")).toContainText("Zapisano: pralka 3,");
   expect([sheet.google.cell(sheet.cell(2, 3, 14)), sheet.google.cell(sheet.cell(2, 3, 15))]).toEqual([room, room]);
-  // Right under it: an alarm (Android) and the calendar for the booked block.
+  // Right under it: the calendar for the booked block.
   const reminders = page.getByTestId("slot-reminders");
-  await expect(reminders.getByRole("link", { name: "Ustaw budzik" })).toHaveAttribute(
-    "href",
-    /alarm\.HOUR=13;i\.android\.intent\.extra\.alarm\.MINUTES=50;/,
-  );
   await expect(reminders.getByRole("link", { name: "Dodaj do kalendarza" })).toHaveAttribute(
     "href",
     /^https:\/\/calendar\.google\.com\/.*T130000Z(%2F|\/)\d{8}T150000Z/,
@@ -112,9 +108,9 @@ test("a resident books from the plan and the hour table, sees it on the home pag
 
   await page.goto("/");
   await expect(page.getByTestId("next-booking")).toContainText("Najbliższy zapis: pralka 3,");
-  // The booking is weeks ahead: "Nastawiam pranie" is there, outlined, and the card has the alarm.
+  // The booking is weeks ahead: "Nastawiam pranie" is there, outlined, and the card has the calendar.
   await expect(page.getByTestId("wash-link")).toHaveAttribute("data-primary", "false");
-  await expect(page.getByTestId("slot-reminders").getByRole("link", { name: "Ustaw budzik" })).toBeVisible();
+  await expect(page.getByTestId("slot-reminders").getByRole("link", { name: "Dodaj do kalendarza" })).toBeVisible();
 
   await page.goto("/zapisy");
   await page.getByTestId("room-booking").getByRole("button", { name: "Wypisz" }).click();

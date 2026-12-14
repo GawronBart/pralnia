@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { CopyLink } from "@/components/copy-link";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { selectAll } from "@/lib/select-all";
@@ -8,7 +9,7 @@ import { getRequestTime } from "@/lib/request-time";
 import { formatDateTime } from "@/lib/format";
 import { inviteState, inviteValidity } from "@/lib/invites";
 import { disableInviteAction } from "../actions";
-import { CopyLink, CreateInviteForm } from "./invite-forms";
+import { CreateInviteForm } from "./invite-forms";
 
 export const metadata: Metadata = { title: "Zaproszenia" };
 
@@ -114,7 +115,7 @@ function InviteList({ invites, origin, now }: { invites: Invite[]; origin: strin
             </p>
             {active && (
               <div className="flex gap-2">
-                <CopyLink url={url} />
+                <CopyLink url={url} label="Kopiuj" copiedLabel="Skopiowano" />
                 <form action={disableInviteAction}>
                   <input type="hidden" name="id" value={invite.id} />
                   <button className="btn-small">Wyłącz</button>

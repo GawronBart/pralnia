@@ -7,14 +7,18 @@ import {
   type PushSubscriptionInput,
 } from "@/app/actions/push";
 import { isCurrentKey, urlBase64ToUint8Array } from "@/lib/push-key";
+import { iosFrom, isStandalone, keptInviteLink } from "@/lib/ios";
 import { isNudgeHidden, NUDGE_STORAGE_KEY, nudgeHiddenUntil } from "@/lib/notifications-nudge";
 import type { Dictionary } from "@/i18n/dictionaries/pl";
+import { CopyLink } from "./copy-link";
 
 type Status =
   | "checking"
   | "unsupported" // no service worker / push in this browser
   | "insecure" // plain http on a phone: push needs HTTPS
-  | "ios-install" // iPhone/iPad: push only after "Add to Home Screen"
+  | "ios-install" // iPhone/iPad in a browser: push only after "Add to Home Screen"
+  | "ios-in-app" // the same inside Messenger etc.: to Safari first
+  | "ios-old" // before iOS 16.4: no web push at all
   | "denied"
   | "off"
   | "on";
@@ -59,12 +63,10 @@ async function resubscribe(registration: ServiceWorkerRegistration): Promise<str
 }
 
 async function detect(): Promise<Status> {
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const standalone =
-    window.matchMedia("(display-mode: standalone)").matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  const ios = iosFrom(navigator.userAgent, navigator.maxTouchPoints);
   if (!window.isSecureContext) return "insecure";
-  if (ios && !standalone) return "ios-install";
+  if (ios && !ios.push) return "ios-old";
+  if (ios && !isStandalone()) return ios.inApp ? "ios-in-app" : "ios-install";
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
     return "unsupported";
   }
@@ -179,7 +181,7 @@ export function NotificationsCard({
       data-testid="notifications-card"
     >
       <h2 className={compact ? "text-sm font-semibold" : "font-semibold"}>{t.heading}</h2>
-      {lead && status !== "unsupported" && status !== "denied" && <p className="text-sm">{lead}</p>}
+      {lead && status !== "unsupported" && status !== "ios-old" && status !== "denied" && <p className="text-sm">{lead}</p>}
       {status === "on" && (
         <>
           <p className="text-sm">{t.on}</p>
@@ -188,6 +190,10 @@ export function NotificationsCard({
           </button>
         </>
       )}
+      {(status === "ios-install" || status === "ios-in-app") && (
+        <IosSteps t={t} inApp={status === "ios-in-app"} />
+      )}
+      {status === "ios-old" && <p className="text-sm">{t.iosOld}</p>}
       {(status === "off" || dismissible) && (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {status === "off" && (
@@ -207,11 +213,6 @@ export function NotificationsCard({
           {t.denied} {compact && t.deniedHow}
         </p>
       )}
-      {status === "ios-install" && (
-        <p className="text-sm">
-          {t.iosLead} <strong>{t.iosShare}</strong>{t.iosThen} <strong>{t.iosAdd}</strong>. {t.iosTail}
-        </p>
-      )}
       {status === "insecure" && (
         <p className="text-sm">{t.insecure}</p>
       )}
@@ -220,5 +221,24 @@ export function NotificationsCard({
       )}
       {error && <p className="error" role="alert">{error}</p>}
     </section>
+  );
+}
+
+/** iPhone in a browser: the app has to be on the home screen first, and joins there anew. */
+function IosSteps({ t, inApp }: { t: Dictionary["notifications"]; inApp: boolean }) {
+  // Rendered only in the browser (after `detect`), so the storage can be read here.
+  const [link] = useState(keptInviteLink);
+  return (
+    <div className="space-y-2 text-sm" data-testid="ios-steps">
+      {inApp && <p className="font-medium">{t.iosSafariFirst}</p>}
+      <p>
+        {t.iosLead} <strong>{t.iosShare}</strong>
+        {t.iosThen} <strong>{t.iosAdd}</strong>. {t.iosTail}
+      </p>
+      <p>
+        {t.iosPaste} {t.iosBookings}
+      </p>
+      {link && <CopyLink url={link} label={t.iosCopy} copiedLabel={t.iosCopied} />}
+    </div>
   );
 }

@@ -12,6 +12,7 @@ describe("nudgeHiddenUntil", () => {
 
   it("hides it for 30 days when notifications are blocked", () => {
     expect(nudgeHiddenUntil("denied", now)).toBe(now + 30 * DAY);
+    expect(nudgeHiddenUntil("ios-old", now)).toBe(now + 30 * DAY);
   });
 });
 

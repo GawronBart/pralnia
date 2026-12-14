@@ -1,8 +1,8 @@
 import { devices, expect, test } from "@playwright/test";
 import { freshRoom, joinRoom, psql } from "./helpers";
 
-// "Ustaw budzik" and "Dodaj do kalendarza" on the home page, for the block the
-// next booking belongs to. The default project is a Pixel 7 (Android).
+// "Dodaj do kalendarza" on the home page, for the block the next booking
+// belongs to. The default project is a Pixel 7 (Android).
 
 /** Bookings on for everyone, a fresh room with a booking of two hours in a row in three days. */
 async function withBooking(body: (room: string, day: string) => Promise<void>) {
@@ -27,19 +27,16 @@ function book(room: string, userId: string, day: string) {
         values ('${room}', '${day}', 14, 2, 9, 'active', '${userId}', now())`);
 }
 
-test("on Android: an alarm 10 minutes before and the event in Google Calendar", async ({ page }) => {
+test("on Android: the event in Google Calendar, and no alarm button", async ({ page }) => {
   await withBooking(async (room, day) => {
     book(room, await joinRoom(page, room), day);
     await page.goto("/");
     const reminders = page.getByTestId("slot-reminders");
-    const alarm = reminders.getByRole("link", { name: "Ustaw budzik" });
-    await expect(alarm).toBeVisible();
-    const href = (await alarm.getAttribute("href"))!;
-    expect(href).toContain("action=android.intent.action.SET_ALARM");
-    expect(href).toContain("i.android.intent.extra.alarm.HOUR=13;i.android.intent.extra.alarm.MINUTES=50");
-    expect(href).toContain(`S.android.intent.extra.alarm.MESSAGE=${encodeURIComponent("Pranie, pralka 9")}`);
-    expect(href).toContain("S.browser_fallback_url=https%3A%2F%2Fcalendar.google.com");
     const calendar = reminders.getByRole("link", { name: "Dodaj do kalendarza" });
+    await expect(calendar).toHaveAttribute("target", "_blank"); // Android found: the links are final
+    await expect(reminders.getByRole("link")).toHaveCount(1);
+    await expect(page.locator('a[href^="intent:"]')).toHaveCount(0);
+    await expect(page.getByText("budzik")).toHaveCount(0);
     const url = new URL((await calendar.getAttribute("href"))!);
     expect(url.host).toBe("calendar.google.com");
     expect(url.searchParams.get("text")).toBe("Pranie, pralka 9");
@@ -47,7 +44,7 @@ test("on Android: an alarm 10 minutes before and the event in Google Calendar", 
   });
 });
 
-test("on the iPhone: no alarm, and a calendar file with the block's hours", async ({ browser }) => {
+test("on the iPhone: a calendar file with the block's hours", async ({ browser }) => {
   await withBooking(async (room, day) => {
     const iphone = devices["iPhone 13"];
     const context = await browser.newContext({
@@ -63,7 +60,6 @@ test("on the iPhone: no alarm, and a calendar file with the block's hours", asyn
     await page.goto("/");
     const reminders = page.getByTestId("slot-reminders");
     await expect(reminders.getByRole("link", { name: "Dodaj do kalendarza" })).toBeVisible();
-    await expect(reminders.getByRole("link", { name: "Ustaw budzik" })).toHaveCount(0);
 
     const href = (await reminders.getByRole("link", { name: "Dodaj do kalendarza" }).getAttribute("href"))!;
     expect(href).toBe(`/kalendarz?d=${day}&od=14&do=16&p=9`);

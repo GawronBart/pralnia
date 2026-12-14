@@ -14,11 +14,11 @@ export type UpcomingBlockRow = {
   ends_at: string;
 };
 
-/** A block with its texts and links, ready for the alarm and calendar buttons. */
+/** A block with its texts and links, ready for "Dodaj do kalendarza". */
 export type ReminderBlock = SlotBlock & {
-  /** "Pranie, pralki 1 i 3": the alarm's label and the event's title. */
+  /** "Pranie, pralki 1 i 3": the event's title. */
   title: string;
-  /** The event in Google Calendar (Android, and where the alarm cannot be set). */
+  /** The event in Google Calendar (Android). */
   googleUrl: string;
   /** The .ics file (iPhone and computers). */
   icsUrl: string;

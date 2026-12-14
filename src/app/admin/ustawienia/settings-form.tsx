@@ -118,9 +118,9 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
         <fieldset className="space-y-3">
           <legend className="text-sm font-medium">Pralki (opcjonalnie)</legend>
           <p className="muted text-xs">
-            Używane, gdy termin pokoju na tej pralce trwa albo zaczyna się w ciągu 15 min; w pozostałych
-            przypadkach strona pralek. Link: adres z kodu QR przy pralce. Kod urządzenia: same cyfry z automatu,
-            pokazywane pod przyciskiem; bez linku przycisk prowadzi do zakupu na tej pralce.
+            Link zastępuje stronę pralek, gdy termin pokoju na tej pralce trwa albo zaczyna się w ciągu 15 min
+            (zwykle pusty: bez konta PG trzeba wejść przez stronę pralek). Kod urządzenia: same cyfry, pokazywane
+            pod przyciskiem i w „Jak zapłacić za pranie?”.
           </p>
           <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-3">
             <Field

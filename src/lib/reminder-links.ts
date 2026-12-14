@@ -1,4 +1,4 @@
-// "Ustaw budzik" and "Dodaj do kalendarza" for a block of the room's hours.
+// "Dodaj do kalendarza" for a block of the room's hours.
 // Pure functions: the page and the /kalendarz route both use them.
 
 /** A block of the room's hours in a row (any machines), as the database gives it. */
@@ -12,21 +12,6 @@ export type SlotBlock = {
   startsAt: number;
   endsAt: number;
 };
-
-/** The alarm rings this long before the block starts. */
-export const ALARM_LEAD_MINUTES = 10;
-
-/** Hour and minute of the alarm, Warsaw time. */
-export function alarmTime(startsAt: number): { hour: number; minute: number } {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Warsaw",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(new Date(startsAt - ALARM_LEAD_MINUTES * 60_000));
-  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
-  return { hour: get("hour"), minute: get("minute") };
-}
 
 /** "20261127T130000Z": a moment in UTC for calendar links. */
 function utcStamp(ms: number): string {
@@ -43,23 +28,6 @@ export function googleCalendarUrl(title: string, details: string, block: SlotBlo
     ctz: "Europe/Warsaw",
   });
   return `https://calendar.google.com/calendar/render?${params}`;
-}
-
-/**
- * Android's clock app with an alarm filled in. Chrome opens only apps that allow
- * it from a browser; when the clock app does not, it goes to `fallbackUrl`.
- */
-export function alarmIntentUrl(message: string, startsAt: number, fallbackUrl: string): string {
-  const { hour, minute } = alarmTime(startsAt);
-  return [
-    "intent:#Intent",
-    "action=android.intent.action.SET_ALARM",
-    `i.android.intent.extra.alarm.HOUR=${hour}`,
-    `i.android.intent.extra.alarm.MINUTES=${minute}`,
-    `S.android.intent.extra.alarm.MESSAGE=${encodeURIComponent(message)}`,
-    `S.browser_fallback_url=${encodeURIComponent(fallbackUrl)}`,
-    "end",
-  ].join(";");
 }
 
 // ---------------------------------------------------------------------------

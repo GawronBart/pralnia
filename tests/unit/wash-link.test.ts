@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   activeTerm,
-  DEVICE_URL,
+  nearestMachines,
   nextWashChange,
   washLinksFrom,
   washTarget,
@@ -41,15 +41,14 @@ describe("washTarget", () => {
     expect(washTarget([slot(at, 1, 9)], links, at)).toEqual({ primary: true, url: links.url, machine: 9, code: null });
   });
 
-  it("buys by the device number on a machine without its own link, and shows the number", () => {
+  it("shows the device number; the link stays the site (the purchase page skips the email login)", () => {
     const withCodes = { ...links, machineCodes: ["3351", "3352", "3353", "3354"] };
     expect(washTarget([slot(at, 1, 4)], withCodes, at)).toEqual({
       primary: true,
-      url: "https://pralki.ds.pg.edu.pl/transaction?device=3354",
+      url: links.url,
       machine: 4,
       code: "3354",
     });
-    expect(DEVICE_URL + "3351").toBe("https://pralki.ds.pg.edu.pl/transaction?device=3351");
     // The machine's own link wins; the number is still shown.
     expect(washTarget([slot(at, 1, 3)], withCodes, at)).toEqual({
       primary: true,
@@ -57,8 +56,8 @@ describe("washTarget", () => {
       machine: 3,
       code: "3353",
     });
-    // Also when the general site link is empty (no button otherwise).
-    expect(washTarget([slot(at, 1, 2)], { ...withCodes, url: null }, at).url).toBe(DEVICE_URL + "3352");
+    // No site link: no button, also during the slot.
+    expect(washTarget([slot(at, 1, 2)], { ...withCodes, url: null }, at).url).toBeNull();
     // Outside the slot: the site, no number.
     expect(washTarget([slot(at, 1, 4)], withCodes, at + 2 * 60 * MIN)).toEqual(plain);
   });
@@ -74,6 +73,23 @@ describe("activeTerm", () => {
     const soon = slot(at + 10 * MIN, 1, 3);
     expect(activeTerm([soon, running], at)).toBe(running);
     expect(activeTerm([soon, slot(at + 3 * 60 * MIN, 1, 2)], at)).toBe(soon);
+  });
+});
+
+describe("nearestMachines", () => {
+  it("are the machines of the slot that is on or comes first, all that overlap it", () => {
+    const tomorrow = slot(at + 24 * 60 * MIN, 1, 4);
+    expect(nearestMachines([tomorrow, slot(at, 2, 1)], at)).toEqual([1]);
+    expect(nearestMachines([slot(at, 2, 1), slot(at + 60 * MIN, 1, 3), tomorrow], at)).toEqual([1, 3]);
+    // Right after another one: not yet.
+    expect(nearestMachines([slot(at, 1, 1), slot(at + 60 * MIN, 1, 3)], at)).toEqual([1]);
+  });
+
+  it("move on when the slot ends", () => {
+    const terms = [slot(at, 1, 1), slot(at + 24 * 60 * MIN, 1, 4)];
+    expect(nearestMachines(terms, at + 60 * MIN)).toEqual([4]);
+    expect(nearestMachines(terms, at + 48 * 60 * MIN)).toEqual([]);
+    expect(nearestMachines([], at)).toEqual([]);
   });
 });
 

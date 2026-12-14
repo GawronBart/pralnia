@@ -1,32 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Dictionary } from "@/i18n/dictionaries/pl";
 import { fill } from "@/i18n/fill";
-import { nextWashChange, washTarget, type WashLinks, type WashTarget, type WashTerm } from "@/lib/wash-link";
+import { washTarget, type WashLinks, type WashTarget, type WashTerm } from "@/lib/wash-link";
 import { ExternalLink } from "./icons";
 import { useActiveBlock, type PromptBlock } from "./hang-prompt";
+import { PayGuide } from "./pay-guide";
+import { useWashNow } from "./use-wash-now";
 
 type Texts = Dictionary["wash"];
-
-/** The button's state, kept right also on a page left open (a slot starts or ends). */
-function useWashTarget(terms: WashTerm[], links: WashLinks, initialNow: number) {
-  const [now, setNow] = useState(initialNow);
-  const synced = useRef(false);
-  useEffect(() => {
-    // First the browser's own clock (the page may be older than this moment), then each change.
-    const at = synced.current ? nextWashChange(terms, now) : Date.now();
-    if (at === null) return;
-    const wait = Math.min(Math.max(0, at - Date.now() + 50), 2_000_000_000);
-    const timer = setTimeout(() => {
-      synced.current = true;
-      setNow(Date.now());
-    }, wait);
-    return () => clearTimeout(timer);
-  }, [terms, now]);
-  return washTarget(terms, links, now);
-}
 
 /**
  * "Nastawiam pranie": a plain link to the dormitory washing machine site, in a
@@ -34,11 +17,9 @@ function useWashTarget(terms: WashTerm[], links: WashLinks, initialNow: number) 
  */
 function WashButton({
   target: { url, primary, machine, code },
-  helpUrl,
   t,
 }: {
   target: WashTarget & { url: string };
-  helpUrl: string | null;
   t: Texts;
 }) {
   return (
@@ -60,22 +41,6 @@ function WashButton({
           {fill(t.device, { machine: String(machine), code })}
         </p>
       )}
-      <p className="muted text-sm">
-        {t.hint}{" "}
-        {helpUrl && (
-          <a
-            href={helpUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link inline-flex items-center gap-1"
-            data-testid="wash-help"
-          >
-            {t.help}
-            <ExternalLink small />
-            <span className="sr-only"> {t.helpSr}</span>
-          </a>
-        )}
-      </p>
     </div>
   );
 }
@@ -92,15 +57,15 @@ export function WashLink({
   now: number;
   t: Texts;
 }) {
-  const target = useWashTarget(terms, links, now);
+  const target = washTarget(terms, links, useWashNow(terms, now));
   if (!target.url) return null;
-  return <WashButton target={{ ...target, url: target.url }} helpUrl={links.helpUrl} t={t} />;
+  return <WashButton target={{ ...target, url: target.url }} t={t} />;
 }
 
 /**
- * Home: "Nastawiam pranie" above "Wywieszam pranie". While the room's slot is on
- * or about to start, the first one is the main button and the second is outlined;
- * while the bar "Pranie już wywieszone?" shows, the second is not repeated here.
+ * Home: "Nastawiam pranie", how to pay, then "Wywieszam pranie". While the room's slot is on
+ * or about to start, the first one is the main button and the last is outlined;
+ * while the bar "Pranie już wywieszone?" shows, the last is not repeated here.
  */
 export function WashAndHang({
   terms,
@@ -110,6 +75,7 @@ export function WashAndHang({
   hangLabel,
   promptBlocks,
   t,
+  payT,
 }: {
   terms: WashTerm[];
   links: WashLinks;
@@ -120,13 +86,15 @@ export function WashAndHang({
   hanging: boolean;
   hangLabel: string;
   t: Texts;
+  payT: Dictionary["payGuide"];
 }) {
-  const target = useWashTarget(terms, links, now);
+  const target = washTarget(terms, links, useWashNow(terms, now));
   const prompt = useActiveBlock(promptBlocks, now);
   const washFirst = target.primary && !!target.url;
   return (
     <>
-      {target.url && <WashButton target={{ ...target, url: target.url }} helpUrl={links.helpUrl} t={t} />}
+      {target.url && <WashButton target={{ ...target, url: target.url }} t={t} />}
+      <PayGuide terms={terms} links={links} now={now} t={payT} />
       {!prompt && (
         <Link href="/wywieszam" className={`${hanging || washFirst ? "btn-secondary" : "btn-primary"} w-full`}>
           {hangLabel}

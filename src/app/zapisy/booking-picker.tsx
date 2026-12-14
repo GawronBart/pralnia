@@ -32,7 +32,7 @@ type Props = {
   /** "Nastawiam pranie" after a booking. */
   washLinks: WashLinks;
   washT: Dictionary["wash"];
-  /** The room's coming blocks (refreshed after a booking): alarm and calendar for the new one. */
+  /** The room's coming blocks (refreshed after a booking): the calendar for the new one. */
   reminderBlocks: ReminderBlock[];
   remindersT: Dictionary["slotReminders"];
 };

@@ -53,25 +53,3 @@ export function CreateInviteForm() {
     </form>
   );
 }
-
-/** Copies the link; the address stays visible next to it for copying by hand. */
-export function CopyLink({ url }: { url: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      className="btn-small"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(url);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 2000);
-        } catch {
-          setCopied(false);
-        }
-      }}
-    >
-      <span aria-live="polite">{copied ? "Skopiowano" : "Kopiuj"}</span>
-    </button>
-  );
-}

@@ -7,16 +7,13 @@ export type WashTerm = { start: number; end: number; machine: number };
 export type WashLinks = {
   /** The dormitory washing machine site; null = no button. */
   url: string | null;
-  /** "Instrukcja" in the viewer's language; null = no link. */
+  /** The site's own instructions in the viewer's language; null = no link. */
   helpUrl: string | null;
   /** Optional addresses of machines 1-4 (index 0 = machine 1). */
   machineUrls: (string | null)[];
   /** Device numbers of machines 1-4 ("Kod urządzenia" on the payment machine), digits or null. */
   machineCodes: (string | null)[];
 };
-
-/** Buying a wash on a machine by its device number (when it has no link of its own). */
-export const DEVICE_URL = "https://pralki.ds.pg.edu.pl/transaction?device=";
 
 /** What the button shows and opens; `machine` and `code` only for the room's slot. */
 export type WashTarget = { primary: boolean; url: string | null; machine: number | null; code: string | null };
@@ -33,15 +30,23 @@ export function activeTerm(terms: WashTerm[], now: number): WashTerm | null {
   );
 }
 
+/** Machines of the room's nearest slot (on now or coming), with others at the same time. */
+export function nearestMachines(terms: WashTerm[], now: number): number[] {
+  const first = terms.filter((t) => now < t.end).sort((a, b) => a.start - b.start)[0];
+  if (!first) return [];
+  return [...new Set(terms.filter((t) => t.start < first.end && first.start < t.end).map((t) => t.machine))];
+}
+
 /**
- * The link of the button: during the room's slot the machine's own address, or
- * the purchase page of its device number, otherwise the site.
+ * The link of the button: the site, or during the room's slot the machine's own
+ * address when an admin set one. Not the purchase page of the device number:
+ * logged out, it leads past the choice to log in by email (no PG account).
  */
 export function washTarget(terms: WashTerm[], links: WashLinks, now: number): WashTarget {
   const term = activeTerm(terms, now);
   if (!term) return { primary: false, url: links.url, machine: null, code: null };
   const code = links.machineCodes[term.machine - 1] ?? null;
-  const url = links.machineUrls[term.machine - 1] ?? (code ? DEVICE_URL + encodeURIComponent(code) : links.url);
+  const url = links.machineUrls[term.machine - 1] ?? links.url;
   return { primary: true, url, machine: term.machine, code };
 }
 

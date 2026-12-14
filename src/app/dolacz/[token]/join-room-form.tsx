@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { keepInviteLink } from "@/lib/ios";
 import { createClient } from "@/lib/supabase/client";
 import { RoomChoice, type RoomOption } from "@/components/room-choice";
 import { fill } from "@/i18n/fill";
@@ -48,6 +49,7 @@ export function JoinRoomForm({
           setError(signInError.status === 403 ? t.invalid : t.failed);
           return;
         }
+        keepInviteLink(token);
         // The language chosen on this phone is the language of its notifications.
         if (locale !== "pl") await supabase.rpc("set_locale", { locale });
         router.replace("/");
