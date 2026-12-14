@@ -42,7 +42,7 @@ async function openCard(page: Page) {
   return card;
 }
 
-/** What is under the machines of the drawing: "Pralka 1 kod urządzenia 3351". */
+/** What is under the machines of the drawing: "Pralka 1 3351". */
 const underMachines = async (page: Page) =>
   (await page.getByTestId("wash-card").getByRole("listitem").filter({ hasText: /^(Pralka|Machine) \d/ }).allTextContents()).map(
     (text) => text.replace(/\s+/g, " ").trim(),
@@ -65,10 +65,10 @@ test("without a slot the card is folded; inside the drawing, the steps and the l
 
       // The numbers from the settings; a machine without one has none, and nothing is marked.
       expect(await underMachines(page)).toEqual([
-        "Pralka 1 kod urządzenia 3351",
-        "Pralka 2 kod urządzenia 9992",
+        "Pralka 1 3351",
+        "Pralka 2 9992",
         "Pralka 3",
-        "Pralka 4 kod urządzenia 3354",
+        "Pralka 4 3354",
       ]);
       await expect(card.locator("[data-mine=true]")).toHaveCount(0);
       await expect(card.locator("ol li")).toHaveText([
@@ -101,10 +101,17 @@ test("the numbers fit under the machines at 320 and 375 px", async ({ browser })
     await page.goto("/");
     await openCard(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    // One line each (at most 20 px text on a 25 px line).
-    for (const code of ["3351", "3352", "3353", "3354"]) {
-      const box = await page.getByTestId("wash-card").getByText(code, { exact: true }).boundingBox();
-      expect(box!.height).toBeLessThan(30);
+    for (const [i, code] of ["3351", "3352", "3353", "3354"].entries()) {
+      const button = page.getByRole("button", { name: `Kopiuj kod pralki ${i + 1}: ${code}` });
+      // The number in one line, inside its frame; a comfortable height to tap.
+      const text = await button.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el.firstChild!);
+        return { lines: range.getClientRects().length, width: range.getBoundingClientRect().width, inside: el.clientWidth };
+      });
+      expect(text.lines).toBe(1);
+      expect(text.width).toBeLessThanOrEqual(text.inside);
+      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
   }
 });
@@ -206,13 +213,13 @@ test("during the slot the card is open with its machine marked; folded, the numb
         await page.goto(path);
         const card = page.getByTestId("wash-card");
         await expect(card.getByTestId("wash-machine-3")).toBeVisible();
-        expect((await underMachines(page))[2]).toBe("Pralka 3 kod urządzenia 3353 Twój termin");
+        expect((await underMachines(page))[2]).toBe("Pralka 3 3353 Twój termin");
         await expect(card.locator("[data-mine=true]")).toHaveCount(1);
         // Folded by hand: the heading still says which machine and number.
         await card.locator("summary").click();
         await expect(card.getByTestId("wash-link")).toBeHidden();
-        await expect(card.getByTestId("wash-device")).toBeVisible();
-        await expect(card.getByTestId("wash-device")).toHaveText("Pralka 3, kod urządzenia: 3353");
+        await expect(page.getByTestId("wash-device")).toBeVisible();
+        await expect(page.getByTestId("wash-device")).toHaveText("Pralka 3, kod urządzenia: 3353");
       }
     } finally {
       psql(`delete from schedule_slots where machine = 3 and room_code = '${room}'`);
@@ -232,7 +239,7 @@ test("a slot in three days marks the machine, the card stays folded", async ({ b
       const { page } = await residentIn(browser, room);
       const card = await openCard(page);
       await expect(card.getByTestId("wash-machine-4")).toContainText("Twój termin");
-      await expect(card.getByTestId("wash-device")).toHaveCount(0);
+      await expect(page.getByTestId("wash-device")).toHaveCount(0);
     } finally {
       psql(`delete from schedule_slots where machine = 4 and room_code = '${room}'`);
     }
@@ -245,11 +252,83 @@ test("the card in English", async ({ browser }) => {
   await page.goto("/");
   const card = await openCard(page);
   await expect(card.locator("summary")).toContainText("Pay and start the machine");
-  expect((await underMachines(page))[0]).toBe("Machine 1 device number 3351");
+  expect((await underMachines(page))[0]).toBe("Machine 1 3351");
   await expect(card).toContainText("enter your email address and choose “Login using email”");
   await expect(card.getByTestId("wash-link")).toHaveAccessibleName(
     "Go to payment (dormitory washing machine site, opens in a new tab)",
   );
   await expect(card.getByTestId("wash-help")).toHaveAttribute("href", "https://pralki.ds.pg.edu.pl/en/help");
   await expect(card.getByTestId("wash-help")).toHaveAccessibleName("Full instructions (opens in a new tab)");
+});
+
+test("a tap on a number copies it and says so for a moment, also from the keyboard and in English", async ({ browser }) => {
+  const room = await freshRoom();
+  await keepingSettings(async () => {
+    psql(`update settings set sheet_url = null, bookings_mode = 'on', wash_device_code_1 = '3351', wash_device_code_3 = '3353'`);
+    slotNow(room, 3);
+    try {
+      const { page } = await residentIn(browser, room, ["clipboard-read", "clipboard-write"]);
+      const copied = () => page.evaluate(() => navigator.clipboard.readText());
+
+      // In the drawing.
+      const first = page.getByTestId("wash-machine-1");
+      await first.getByRole("button", { name: "Kopiuj kod pralki 1: 3351" }).click();
+      await expect(first.getByRole("status")).toHaveText("Skopiowano");
+      await expect(first.getByRole("status")).toBeInViewport({ ratio: 1 });
+      expect(await copied()).toBe("3351");
+      await expect(first.getByRole("status")).toBeEmpty(); // gone after 2 s
+
+      // In the heading, from the keyboard; the card stays open.
+      const device = page.getByTestId("wash-device");
+      const heading = device.getByRole("button", { name: "Kopiuj kod pralki 3: 3353" });
+      await heading.focus();
+      await page.keyboard.press("Enter");
+      await expect(device.getByRole("status")).toHaveText("Skopiowano");
+      expect(await copied()).toBe("3353");
+      await expect(page.getByTestId("wash-card")).toHaveJSProperty("open", true);
+
+      // Folded: the button is still there and does not open the card.
+      await page.getByTestId("wash-card").locator("summary").click();
+      await expect(page.getByTestId("wash-card")).toHaveJSProperty("open", false);
+      await page.evaluate(() => navigator.clipboard.writeText(""));
+      await heading.click();
+      await expect(device.getByRole("status")).toHaveText("Skopiowano");
+      expect(await copied()).toBe("3353");
+      await expect(page.getByTestId("wash-card")).toHaveJSProperty("open", false);
+
+      await page.context().addCookies([{ name: "lang", value: "en", url: "http://localhost:3000" }]);
+      await page.goto("/zapisy");
+      await page.getByTestId("wash-machine-3").getByRole("button", { name: "Copy the number of machine 3: 3353" }).click();
+      await expect(page.getByTestId("wash-machine-3").getByRole("status")).toHaveText("Copied");
+    } finally {
+      psql(`delete from schedule_slots where machine = 3 and room_code = '${room}'`);
+    }
+  });
+});
+
+test("without navigator.clipboard, or when it refuses, the number is copied the old way", async ({ browser }) => {
+  for (const clipboard of ["missing", "refusing", "nothing works"]) {
+    const { page } = await residentIn(browser, await freshRoom());
+    // What the copy command gets: the field selected at that moment.
+    await page.addInitScript((kind) => {
+      const refusing = { writeText: () => Promise.reject(new DOMException("no", "NotAllowedError")) };
+      Object.defineProperty(navigator, "clipboard", { value: kind === "missing" ? undefined : refusing });
+      document.execCommand = (command) => {
+        const field = document.activeElement as HTMLTextAreaElement;
+        (window as unknown as { copied: string }).copied = `${command}: ${field.value.slice(field.selectionStart, field.selectionEnd)}`;
+        return kind !== "nothing works";
+      };
+    }, clipboard);
+    await page.goto("/");
+    await openCard(page);
+    const machine = page.getByTestId("wash-machine-4");
+    const button = machine.getByRole("button", { name: "Kopiuj kod pralki 4: 3354" });
+    await button.click();
+    await expect(machine.getByRole("status")).toHaveText(clipboard === "nothing works" ? "Nie skopiowano" : "Skopiowano");
+    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe("copy: 3354");
+    // The helper field is gone and focus is back on the button.
+    await expect(page.locator("textarea")).toHaveCount(0);
+    await expect(button).toBeFocused();
+    await page.context().close();
+  }
 });

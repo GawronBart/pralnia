@@ -146,10 +146,13 @@ export const pl = {
   wash: {
     title: "Zapłać i uruchom pralkę",
     // In the heading during the room's slot: to type on the washing machine site.
-    device: "Pralka {machine}, kod urządzenia: {code}",
-    // Under the drawing (the first two for screen readers only).
+    device: "Pralka {machine}, kod urządzenia:",
+    // The number is a button that copies it (the label is for screen readers).
+    copy: "Kopiuj kod pralki {machine}: {code}",
+    copied: "Skopiowano",
+    copyFailed: "Nie skopiowano",
+    // Under the drawing (the first for screen readers only).
     machine: "Pralka {machine}",
-    code: "kod urządzenia",
     mine: "Twój termin",
     // Button names as on the dormitory's site (pralki.ds.pg.edu.pl).
     steps: [

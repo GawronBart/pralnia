@@ -3,6 +3,7 @@
 import type { Dictionary } from "@/i18n/dictionaries/pl";
 import { fill } from "@/i18n/fill";
 import type { Filter } from "@/lib/booking-availability";
+import { CopyCode } from "./copy-code";
 
 type T = Dictionary["bookings"];
 
@@ -77,8 +78,9 @@ export function LaundryPlan({ filter, onChange, t }: { filter: Filter; onChange:
 }
 
 /**
- * The same plan to read: the device number under each machine, `mine` marked as a
- * chosen machine above, with "Twój termin". Readers get the numbers row only.
+ * The same plan to read: the device number under each machine (a tap copies it),
+ * `mine` marked as a chosen machine above, with "Twój termin". Readers get the
+ * numbers row only.
  */
 export function LaundryCodes({
   codes,
@@ -90,7 +92,7 @@ export function LaundryCodes({
   codes: (string | null)[];
   mine: number[];
   label: string;
-  t: Pick<Dictionary["wash"], "machine" | "code" | "mine">;
+  t: Dictionary["wash"];
 }) {
   return (
     <figure aria-label={label} className="space-y-1">
@@ -118,20 +120,13 @@ export function LaundryCodes({
             {machines.map((machine) => (
               <li
                 key={machine}
-                className="min-w-0 text-center"
+                className="min-w-0 space-y-1 text-center"
                 style={mine.includes(machine) ? { color } : undefined}
                 data-testid={`wash-machine-${machine}`}
                 data-mine={mine.includes(machine)}
               >
                 <span className="sr-only">{fill(t.machine, { machine: String(machine) })} </span>
-                {codes[machine - 1] && (
-                  <>
-                    <span className="sr-only">{t.code} </span>
-                    <span className="block text-base leading-tight font-bold break-all tabular-nums min-[360px]:text-xl">
-                      {codes[machine - 1]}
-                    </span>
-                  </>
-                )}
+                {codes[machine - 1] && <CopyCode stacked machine={machine} code={codes[machine - 1]!} t={t} />}
                 {mine.includes(machine) && <span className="block text-xs leading-tight font-semibold"> {t.mine}</span>}
               </li>
             ))}

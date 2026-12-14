@@ -139,9 +139,11 @@ export const en: Dictionary = {
   },
   wash: {
     title: "Pay and start the machine",
-    device: "Machine {machine}, device number: {code}",
+    device: "Machine {machine}, device number:",
+    copy: "Copy the number of machine {machine}: {code}",
+    copied: "Copied",
+    copyFailed: "Not copied",
     machine: "Machine {machine}",
-    code: "device number",
     mine: "Your slot",
     steps: [
       "Go to the washing machine site (button below).",
